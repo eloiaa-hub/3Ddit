@@ -1,0 +1,25 @@
+:root{color-scheme:light dark;--fondo:light-dark(#eef2f6,#14181d);--panel:light-dark(#fff,#1d232a);--texto:light-dark(#1d2733,#e6ebf0);--suave:light-dark(#526071,#9aa7b5);--borde:light-dark(#d3dbe4,#33404d);--acento:light-dark(#005A9C,#5aa9e6);--sobre:light-dark(#fff,#0d1a24)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--acento)}
+:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+header,main,footer{max-width:1180px;margin:auto;padding:0 16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:18px;padding-bottom:10px}
+h1{font-size:26px;line-height:1.2;margin:0}
+.volver{flex:none;display:flex;align-items:center;min-height:44px;padding:0 15px;border-radius:9px;background:var(--acento);color:var(--sobre);font-weight:600;text-decoration:none}
+nav{position:sticky;top:0;z-index:1;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--panel);border-block:1px solid var(--borde);padding:0 max(8px,calc((100% - 1164px)/2))}
+nav a{flex:none;display:flex;align-items:center;min-height:46px;padding:0 10px;text-decoration:none}
+section{padding:26px 0 6px}
+h2{font-size:21px;margin:0 0 2px}
+section>p{margin:0 0 14px;color:var(--suave);max-width:70ch}
+.gestos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;align-items:start}
+figure{margin:0;background:var(--panel);border:1px solid var(--borde);border-radius:14px;overflow:hidden}
+figure img{display:block;width:100%;height:auto}
+figcaption{padding:12px 14px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+h3{font-size:17px;margin:0}
+.modo{font-size:13px;color:var(--suave);border:1px solid var(--borde);border-radius:6px;padding:1px 7px}
+figcaption p{margin:0;width:100%}
+ul{padding-left:20px;max-width:70ch}li{margin:6px 0}
+footer{padding-top:18px;padding-bottom:28px;color:var(--suave)}

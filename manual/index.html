@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual de 3Ddit</title>
+<meta name="description" content="Manual de 3Ddit: cada gesto con una animación de cómo se mueven los dedos.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="manual.css?v=2">
+</head>
+<body>
+<header><h1>Manual de 3Ddit</h1><a class="volver" href="../index.html">Abrir 3Ddit</a></header>
+<nav aria-label="Apartados"><a href="#dibujar">Dibujar</a><a href="#dar-volumen">Dar volumen</a><a href="#forma">Forma</a><a href="#deformar">Deformar</a><a href="#ejes">Ejes</a><a href="#vista">Mover la vista</a></nav>
+<main>
+<section id="dibujar">
+<h2>Dibujar</h2>
+<p>Pulsa el lápiz, o «Nuevo» para empezar con el lienzo en blanco.</p>
+<div class="gestos">
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/dibujar-figuras-fija.webp"><img src="img/dibujar-figuras.webp" width="585" height="858" loading="lazy" alt="Animación: Figuras cerradas"></picture><figcaption><h3>Figuras cerradas</h3><p>Traza un rectángulo, un círculo o un polígono sin levantar el dedo. Una figura dentro de otra abre un hueco. Al acabar, «Pasar a 3D».</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/dibujar-lineas-fija.webp"><img src="img/dibujar-lineas.webp" width="585" height="555" loading="lazy" alt="Animación: Líneas y arcos"></picture><figcaption><h3>Líneas y arcos</h3><p>Empieza cada trazo donde acabó el anterior. Cuando el contorno se cierra, se rellena.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/quitar-pieza-fija.webp"><img src="img/quitar-pieza.webp" width="585" height="555" loading="lazy" alt="Animación: Poner y quitar piezas"></picture><figcaption><h3>Poner y quitar piezas</h3><p>Con el dibujo listo, toca una pieza para quitarla o volver a ponerla.</p></figcaption></figure>
+</div>
+</section>
+<section id="dar-volumen">
+<h2>Dar volumen</h2>
+<p>Con el dibujo plano, un trazo lo convierte en 3D.</p>
+<div class="gestos">
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/extrusion-fija.webp"><img src="img/extrusion.webp" width="585" height="555" loading="lazy" alt="Animación: Extrusión"></picture><figcaption><h3>Extrusión</h3><p>Línea inclinada desde el dibujo hacia fuera. Cuanto más larga, más fondo.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/revolucion-eje-fija.webp"><img src="img/revolucion-eje.webp" width="585" height="555" loading="lazy" alt="Animación: Revolución completa"></picture><figcaption><h3>Revolución completa</h3><p>Línea vertical u horizontal que atraviese todo el dibujo: es el eje. Después, un círculo cerrado.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/revolucion-abierta-fija.webp"><img src="img/revolucion-abierta.webp" width="585" height="555" loading="lazy" alt="Animación: Revolución abierta"></picture><figcaption><h3>Revolución abierta</h3><p>Con el eje puesto, deja el círculo sin cerrar. La pieza gira el mismo ángulo que traces.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/escala-dibujo-fija.webp"><img src="img/escala-dibujo.webp" width="585" height="555" loading="lazy" alt="Animación: Tamaño del dibujo"></picture><figcaption><h3>Tamaño del dibujo</h3><p>Línea horizontal o vertical fuera del dibujo. A la derecha agranda y a la izquierda reduce.</p></figcaption></figure>
+</div>
+</section>
+<section id="forma">
+<h2>Forma</h2>
+<p>Cambios que afectan a la pieza entera.</p>
+<div class="gestos">
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/tamano-fija.webp"><img src="img/tamano.webp" width="585" height="555" loading="lazy" alt="Animación: Tamaño"></picture><figcaption><h3>Tamaño</h3><span class="modo">Forma</span><p>Recta fuera de la pieza. Si te alejas, se agranda. Si te acercas, se reduce.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/circulo-3d-fija.webp"><img src="img/circulo-3d.webp" width="585" height="555" loading="lazy" alt="Animación: Ángulo de giro"></picture><figcaption><h3>Ángulo de giro</h3><span class="modo">Forma</span><p>En una pieza de revolución, un círculo cambia cuánto gira.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/cortar-fija.webp"><img src="img/cortar.webp" width="585" height="555" loading="lazy" alt="Animación: Cortar"></picture><figcaption><h3>Cortar</h3><span class="modo">Forma o Deformar</span><p>Mantén el dedo quieto un momento y, sin soltar, traza la línea. «El otro lado» te da el trozo contrario.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/vaciar-fija.webp"><img src="img/vaciar.webp" width="585" height="555" loading="lazy" alt="Animación: Vaciar"></picture><figcaption><h3>Vaciar</h3><span class="modo">Forma o Deformar</span><p>Doble toque en la cara que quieras dejar abierta. Luego puedes ajustar la pared.</p></figcaption></figure>
+</div>
+</section>
+<section id="deformar">
+<h2>Deformar</h2>
+<p>La pieza se trabaja como si fuera barro. Pulsa antes el botón «Deformar».</p>
+<div class="gestos">
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/estirar-fuera-fija.webp"><img src="img/estirar-fuera.webp" width="585" height="555" loading="lazy" alt="Animación: Estirar hacia fuera"></picture><figcaption><h3>Estirar hacia fuera</h3><span class="modo">Deformar</span><p>Toca la pieza y arrastra ese punto. «Zona» dice cuánta superficie se mueve con él.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/estirar-dentro-fija.webp"><img src="img/estirar-dentro.webp" width="585" height="555" loading="lazy" alt="Animación: Hundir"></picture><figcaption><h3>Hundir</h3><span class="modo">Deformar</span><p>Toca la pieza y arrastra hacia dentro.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/simetria-fija.webp"><img src="img/simetria.webp" width="585" height="555" loading="lazy" alt="Animación: Simetría"></picture><figcaption><h3>Simetría</h3><span class="modo">Deformar</span><p>Con «Simetría» encendida, cada tirón se repite en el lado opuesto.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/alisar-fija.webp"><img src="img/alisar.webp" width="585" height="555" loading="lazy" alt="Animación: Alisar"></picture><figcaption><h3>Alisar</h3><span class="modo">Deformar</span><p>Zigzag sobre la zona que quieras suavizar.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/doblar-fija.webp"><img src="img/doblar.webp" width="585" height="555" loading="lazy" alt="Animación: Doblar"></picture><figcaption><h3>Doblar</h3><span class="modo">Deformar</span><p>Un arco fuera de la pieza. Cuanto más curvo, más se dobla.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/retorcer-fija.webp"><img src="img/retorcer.webp" width="585" height="555" loading="lazy" alt="Animación: Retorcer"></picture><figcaption><h3>Retorcer</h3><span class="modo">Deformar</span><p>Una espiral de más de una vuelta. Más vueltas, más torsión.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/biselar-fija.webp"><img src="img/biselar.webp" width="585" height="555" loading="lazy" alt="Animación: Biselar"></picture><figcaption><h3>Biselar</h3><span class="modo">Deformar</span><p>Una V con la punta en un canto.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/redondear-fija.webp"><img src="img/redondear.webp" width="585" height="555" loading="lazy" alt="Animación: Redondear"></picture><figcaption><h3>Redondear</h3><span class="modo">Deformar</span><p>Una U con el fondo en un canto.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/anadir-figura-fija.webp"><img src="img/anadir-figura.webp" width="585" height="858" loading="lazy" alt="Animación: Añadir una figura"></picture><figcaption><h3>Añadir una figura</h3><span class="modo">Deformar</span><p>Pulsa «Añadir figura», toca una cara, dibuja y elige «Sumar» o «Restar». Si tocas fuera de la pieza, dibujas en su plano central: así se hace un asa.</p></figcaption></figure>
+</div>
+</section>
+<section id="ejes">
+<h2>Ejes: qué lado queda arriba</h2>
+<p>Pulsa «Ejes» antes de exportar. La flecha Z marca el lado que saldrá hacia arriba en el STL y el OBJ. La forma de la pieza no cambia.</p>
+<div class="gestos">
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/ejes-apoyar-fija.webp"><img src="img/ejes-apoyar.webp" width="585" height="555" loading="lazy" alt="Animación: Apoyar en una cara"></picture><figcaption><h3>Apoyar en una cara</h3><span class="modo">Ejes</span><p>Toca una cara y pasa a ser la base.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/ejes-volcar-fija.webp"><img src="img/ejes-volcar.webp" width="585" height="555" loading="lazy" alt="Animación: Volcar"></picture><figcaption><h3>Volcar</h3><span class="modo">Ejes</span><p>Arrastra hacia abajo para volcarla hacia ti, o hacia arriba para volcarla hacia atrás.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/ejes-girar-fija.webp"><img src="img/ejes-girar.webp" width="585" height="555" loading="lazy" alt="Animación: Girar"></picture><figcaption><h3>Girar</h3><span class="modo">Ejes</span><p>Arrastra a la derecha o a la izquierda para girarla sobre su base.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/ejes-rodar-fija.webp"><img src="img/ejes-rodar.webp" width="585" height="555" loading="lazy" alt="Animación: Rodar"></picture><figcaption><h3>Rodar</h3><span class="modo">Ejes</span><p>Un círculo la tumba hacia el lado en que giras el dedo.</p></figcaption></figure>
+</div>
+</section>
+<section id="vista">
+<h2>Mover la vista</h2>
+<p>Solo cambia cómo ves la pieza. En el PC: botón derecho para girar, Mayús y botón derecho para desplazar, rueda para ampliar.</p>
+<div class="gestos">
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/vista-girar-fija.webp"><img src="img/vista-girar.webp" width="585" height="555" loading="lazy" alt="Animación: Girar la vista"></picture><figcaption><h3>Girar la vista</h3><p>Dos dedos en la misma dirección.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/vista-ampliar-fija.webp"><img src="img/vista-ampliar.webp" width="585" height="555" loading="lazy" alt="Animación: Ampliar y alejar"></picture><figcaption><h3>Ampliar y alejar</h3><p>Separa dos dedos para acercarte y júntalos para alejarte.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/vista-desplazar-fija.webp"><img src="img/vista-desplazar.webp" width="585" height="555" loading="lazy" alt="Animación: Desplazar"></picture><figcaption><h3>Desplazar</h3><p>Tres dedos a la vez.</p></figcaption></figure>
+</div>
+</section>
+<section id="mas">
+<h2>Medidas, borrar y guardar</h2>
+<ul>
+<li>Después de cada gesto puedes escribir la medida exacta en los campos de abajo.</li>
+<li>Los botones de gestos de la aplicación hacen una demostración sobre tu pieza y la dejan como estaba.</li>
+<li>La papelera borra todo y deja el lienzo en blanco. Con deshacer lo recuperas mientras no cierres la página.</li>
+<li>«Guardar» conserva el proyecto en tu aparato o en un archivo .3ddit, y exporta la pieza a STL u OBJ en milímetros.</li>
+</ul>
+</section>
+</main>
+<footer>Por Eloi A.A. · <a href="https://eloiaa-hub.github.io/">Eloiaasoft, todos los programas</a></footer>
+</body>
+</html>
