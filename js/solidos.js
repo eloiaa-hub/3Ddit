@@ -68,7 +68,8 @@ const S3 = (() => {
     for (let i = 0; i < L.length; i += 3) { const p = [L[i], L[i + 1], L[i + 2]]; if (toca && !toca(p)) continue; const q = F(p); L[i] = q[0]; L[i + 1] = q[1]; L[i + 2] = q[2]; }
     return { P, N, L };
   }
-  const espejo = (p, sx) => [2 * sx - p[0], p[1], p[2]], espV = v => [-v[0], v[1], v[2]];
+  // Plano de simetría: normal sn (por defecto, X) a distancia sx del origen.
+  const espV = (v, sn = [1, 0, 0]) => sum(v, sn, -2 * dot(v, sn)), espejo = (p, sx, sn = [1, 0, 0]) => sum(espV(p, sn), sn, 2 * sx);
 
   /* ---- Manifold ---- */
   function aMan(P) {
@@ -85,14 +86,14 @@ const S3 = (() => {
   /* ---- Operaciones ---- */
   const OP = {
     // Barro: arrastra la superficie alrededor de p en la dirección v, hasta la distancia R.
-    tira(s, { p, v, R, sx }) {
-      const cs = [p], vs = [v], R2 = R * R; if (sx !== undefined) { cs.push(espejo(p, sx)); vs.push(espV(v)); }
+    tira(s, { p, v, R, sx, sn }) {
+      const cs = [p], vs = [v], R2 = R * R; if (sx !== undefined) { cs.push(espejo(p, sx, sn)); vs.push(espV(v, sn)); }
       const F = q => { let t = 0, x = 0, y = 0, z = 0; for (let i = 0; i < cs.length; i++) { const c = cs[i], d = ((q[0] - c[0]) ** 2 + (q[1] - c[1]) ** 2 + (q[2] - c[2]) ** 2) / R2; if (d >= 1) continue; const w = (1 - d) ** 2; t += w; x += w * vs[i][0]; y += w * vs[i][1]; z += w * vs[i][2]; } if (t > 1) { x /= t; y /= t; z /= t; } return [q[0] + x, q[1] + y, q[2] + z]; };
       return deforma(refina(s, cercaDe(cs, R)), F, q => cs.some(c => (q[0] - c[0]) ** 2 + (q[1] - c[1]) ** 2 + (q[2] - c[2]) ** 2 < R2));
     },
     // n: normal de la superficie en cada punto. Solo se alisa esa cara, no la de detrás en paredes finas.
-    alisa(s, { c, n: nc, R, sx }) {
-      const cs = sx === undefined ? c : [...c, ...c.map(p => espejo(p, sx))], ns = nc && (sx === undefined ? nc : [...nc, ...nc.map(espV)]), f = refina(s, cercaDe(cs, R)), ix = indexa(f.P), n = ix.n, V = Float64Array.from(ix.V), W = new Float64Array(n), ve = Array.from({ length: n }, () => null), VN = new Float64Array(n * 3);
+    alisa(s, { c, n: nc, R, sx, sn }) {
+      const cs = sx === undefined ? c : [...c, ...c.map(p => espejo(p, sx, sn))], ns = nc && (sx === undefined ? nc : [...nc, ...nc.map(v => espV(v, sn))]), f = refina(s, cercaDe(cs, R)), ix = indexa(f.P), n = ix.n, V = Float64Array.from(ix.V), W = new Float64Array(n), ve = Array.from({ length: n }, () => null), VN = new Float64Array(n * 3);
       ix.id.forEach((v, i) => { for (let e = 0; e < 3; e++) VN[v * 3 + e] += f.N[i * 3 + e]; });
       for (let i = 0; i < n; i++) { let w = 0; for (let j = 0; j < cs.length; j++) { const p = cs[j], d = ((V[i * 3] - p[0]) ** 2 + (V[i * 3 + 1] - p[1]) ** 2 + (V[i * 3 + 2] - p[2]) ** 2) / (R * R); if (d < 1) { const l = Math.hypot(VN[i * 3], VN[i * 3 + 1], VN[i * 3 + 2]) || 1, o = ns ? Math.max(0, Math.min(1, ((VN[i * 3] * ns[j][0] + VN[i * 3 + 1] * ns[j][1] + VN[i * 3 + 2] * ns[j][2]) / l + .4) / .5)) : 1; w = Math.max(w, (1 - d) ** 2 * o); } } W[i] = Math.min(1, w * 1.6); if (w) ve[i] = new Set(); }
       for (let i = 0; i < ix.id.length; i += 3) for (let k = 0; k < 3; k++) { const a = ix.id[i + k], b = ix.id[i + (k + 1) % 3]; if (a === b) continue; ve[a]?.add(b); ve[b]?.add(a); }
@@ -132,7 +133,7 @@ const S3 = (() => {
       return deforma(refina(s, (ax, ay, az, bx, by, bz) => Math.abs(U(ax, ay, az) - U(bx, by, bz)) > paso), p => { const d = sub(p, c), a = dot(d, u), w = dot(d, b), t = a / r; return sum(sum(sum(p, u, -a), b, -w), sum(esc(u, (r + w) * Math.sin(t)), b, (r + w) * Math.cos(t) - r)); });
     },
     tuerce(s, { u, c, l, ang }) {
-      const k = ang * Math.PI / 180 / l, paso = l / 48, v = Math.abs(u[0]) > .5 ? [0, 1, 0] : [1, 0, 0], w = cruz(u, v), U = (x, y, z) => x * u[0] + y * u[1] + z * u[2], tl = tam(s.P) / 14;
+      const k = ang * Math.PI / 180 / l, paso = l / 48, v = Math.abs(u[2]) < .5 ? [0, 0, 1] : [1, 0, 0], w = cruz(u, v), U = (x, y, z) => x * u[0] + y * u[1] + z * u[2], tl = tam(s.P) / 14;
       return deforma(refina(s, (ax, ay, az, bx, by, bz) => Math.abs(U(ax, ay, az) - U(bx, by, bz)) > paso || (ax - bx) ** 2 + (ay - by) ** 2 + (az - bz) ** 2 > tl * tl), p => { const d = sub(p, c), a = dot(d, u), x = dot(d, v), y = dot(d, w), t = k * a, C = Math.cos(t), S = Math.sin(t); return sum(sum(sum(c, u, a), v, x * C - y * S), w, x * S + y * C); });
     },
     // Suma o resta otra figura ya extruida (P en coordenadas del sólido).

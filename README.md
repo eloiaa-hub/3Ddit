@@ -8,11 +8,11 @@ Modelador 3D por gestos para móvil, tableta y PC. Convierte un dibujo vectorial
 
 | Gesto | Resultado |
 |---|---|
-| Línea vertical u horizontal que atraviesa el dibujo | Eje de revolución |
+| Tocar dos puntos | Eje de revolución: la recta que los une, con cualquier inclinación |
 | Círculo cerrado o abierto, después del eje | Revolución completa o abierta |
-| Línea inclinada desde el dibujo hacia fuera | Extrusión, según la longitud del trazo |
+| Línea recta desde dentro del dibujo hacia fuera | Extrusión, según la longitud del trazo |
 | Línea horizontal o vertical fuera del dibujo | A la derecha agranda, a la izquierda reduce |
-| Toque en una pieza | La quita o la vuelve a poner |
+| Mantener pulsada una pieza | La quita o la vuelve a poner |
 
 **Con el 3D hecho**
 

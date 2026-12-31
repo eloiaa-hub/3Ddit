@@ -20,19 +20,15 @@ function lee(p, B, base, fin) {
   if (inc > 17 && inc < 73) return base.eje && !fin ? null : { k: 'ext', L, dx, dy };
   const h = inc <= 17, i = h ? 0 : 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b0 = h ? B.x0 : B.y0, b1 = h ? B.x1 : B.y1, c0 = h ? B.y0 : B.x0, c1 = h ? B.y1 : B.x1;
   const alineada = m[1 - i] > c0 && m[1 - i] < c1, u0 = Math.min(a[i], b[i]), u1 = Math.max(a[i], b[i]), cruza = Math.max(0, Math.min(u1, b1) - Math.max(u0, b0)) / (b1 - b0);
-  if (alineada && cruza > .8) return { k: 'eje', t: h ? 'h' : 'v', m };
-  const medio = (b0 + b1) / 2; if (alineada && !fin && Math.abs(b[i] - medio) < Math.abs(a[i] - medio) || alineada && cruza > .25) return { k: 'casi' };
+  // Desde el dibujo hacia fuera es extrusión con cualquier inclinación. Atravesarlo ya no quiere decir nada.
+  if (a[0] > B.x0 && a[0] < B.x1 && a[1] > B.y0 && a[1] < B.y1) return base.eje && !fin ? null : { k: 'ext', L, dx, dy };
+  if (alineada && cruza > .25) return { k: 'casi' };
   const s = m[0] > B.x1 ? 1 : m[0] < B.x0 ? -1 : h ? Math.sign(dx) : -Math.sign(dy);
   return { k: 'esc', s, L };
 }
 let tr = null;
 function aplica(g, t) {
   const m = { ...t.base };
-  if (g.k === 'eje') {
-    const q = alPlano2(t, g.m); if (!q) return null; const c = caja(activas(m)), i = g.t === 'v' ? 0 : 1; let v = q[i]; const med = i ? (c.y0 + c.y1) / 2 : (c.x0 + c.x1) / 2, tam = i ? c.h : c.w;
-    const lo = i ? c.y0 : c.x0; for (const x of [med, lo, lo + tam]) if (Math.abs(v - x) < tam * .035) v = x; // imán al centro y a los bordes
-    return { ...m, op: null, eje: { t: g.t, c: v / m.esc }, ang: 360, lado: 'ambos', ops: [], tam: 1, ori: null };
-  }
   if (g.k === 'giro') return { ...m, op: 'rev', ang: g.ang };
   if (g.k === 'ext') { const z = t.zPx, s = t.plano ? (g.dy > 0 ? 1 : -1) : Math.sign(z[0] * g.dx + z[1] * g.dy) || 1; return { ...m, op: 'ext', eje: null, ops: [], tam: 1, ori: null, fondo: s * Math.max(1, Math.round(g.L / t.ppm)) }; }
   if (g.k === 'esc') { const f = 1 + g.L / Math.min(t.B.w, t.B.h) * .8, e = g.s > 0 ? m.esc * f : m.esc / f; return { ...m, esc: lim(Math.max(1, Math.round(e * 100)) / 100, .02, 50) }; }
@@ -61,6 +57,7 @@ function silueta(P, N) {
 let ejes = false, deformar = false, simetria = false, esperaCara = false;
 const mmPx = q => q * Math.tan(FOV / 2 * RAD) * 2 / H; // mm por píxel a la distancia q
 const lejos = p => -new T.Vector3(...p).applyMatrix4(cam.matrixWorldInverse).z;
+const planoSim = m => { if (m.eje?.t !== 'l' || m.op !== 'rev') return { sx: simX(m) }; const { o, n } = rectaEje(m.eje, m.esc); return { sx: o[0] * n[0] + o[1] * n[1], sn: [...n, 0] }; };
 const simX = m => { if (m.eje?.t === 'v') return m.eje.c * m.esc; const c = caja(activas(m)); return (c.x0 + c.x1) / 2; };
 // Forma de V o de U: un trazo corto que va y vuelve.
 function pico(p, L, sep, dg) {
@@ -98,7 +95,7 @@ function cantoEn(t, s) {
   return r;
 }
 function aplica3(g, t) {
-  const m = t.base, k = factor(m), [lo, hi] = t.caja, tm = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]), cen = lo.map((x, i) => (x + hi[i]) / 2), sim = simetria ? { sx: simX(m) } : {};
+  const m = t.base, k = factor(m), [lo, hi] = t.caja, tm = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]), cen = lo.map((x, i) => (x + hi[i]) / 2), sim = simetria ? planoSim(m) : {};
   if (g.k === 'giro') return { ...m, ang: g.ang };
   if (g.k === 'tam') { const f = 1 + g.L / Math.min(t.B.w, t.B.h) * .8, e = g.s > 0 ? m.tam * f : m.tam / f; return { ...m, tam: lim(Math.round(e * 100) / 100, .02, 50) }; }
   if (g.k === 'tira') {
@@ -122,7 +119,11 @@ function aplica3(g, t) {
     const ch = [g.b[0] - g.a[0], g.b[1] - g.a[1]], me = [(g.a[0] + g.b[0]) / 2, (g.a[1] + g.b[1]) / 2], f = z => Math.abs(ch[0] * (z[1] - me[1]) - ch[1] * (z[0] - me[0])), q = g.p.reduce((x, y) => f(y) > f(x) ? y : x), bu = [q[0] - me[0], q[1] - me[1]], pe = (e, v) => ejes[e][0] * v[0] + ejes[e][1] * v[1], mas = (l, v) => l.reduce((x, y) => Math.abs(pe(y, v)) > Math.abs(pe(x, v)) ? y : x);
     const u = mas([0, 1, 2], ch), w = mas([0, 1, 2].filter(i => i !== u), bu), l = (hi[u] - lo[u]) / k[u], an = (hi[w] - lo[w]) / k[w]; g.ang = Math.max(5, Math.min(g.ang, 330, Math.floor(l / (.55 * an) / RAD))); return agrega(m, { k: 'dobla', u: eje(u), b: eje(w, Math.sign(pe(w, bu)) || 1), c: entre(cen, k), l, ang: g.ang });
   }
-  if (g.k === 'tuerce') { const rev = m.op === 'rev', e = rev ? (m.eje.t === 'v' ? 1 : 0) : [0, 1, 2].reduce((x, y) => hi[y] - lo[y] > hi[x] - lo[x] ? y : x), c = entre(cen, k); if (rev) { c[2] = 0; c[1 - e] = m.eje.c * m.esc; } return agrega(m, { k: 'tuerce', u: eje(e), c, l: (hi[e] - lo[e]) / k[e], ang: g.ang }); }
+  if (g.k === 'tuerce') {
+    if (m.op !== 'rev') { const e = [0, 1, 2].reduce((x, y) => hi[y] - lo[y] > hi[x] - lo[x] ? y : x); return agrega(m, { k: 'tuerce', u: eje(e), c: entre(cen, k), l: (hi[e] - lo[e]) / k[e], ang: g.ang }); }
+    const { o, d } = rectaEje(m.eje, m.esc); let a = 1e9, b = -1e9; for (let i = 0; i < t.P.length; i += 3) { const v = (t.P[i] / k[0] - o[0]) * d[0] + (t.P[i + 1] / k[1] - o[1]) * d[1]; a = Math.min(a, v); b = Math.max(b, v); }
+    return agrega(m, { k: 'tuerce', u: [...d, 0], c: [o[0] + d[0] * (a + b) / 2, o[1] + d[1] * (a + b) / 2, 0], l: b - a, ang: g.ang });
+  }
   return null;
 }
 const dice3 = (g, m) => ({ giro: g.cerrado ? 'Revolución completa' : `Revolución ${g.ang}°`, tam: m && `${g.s > 0 ? 'Agranda' : 'Reduce'} a ${Math.round(m.tam * 100)} %`, tira: `Punto hacia ${g.fuera ? 'fuera' : 'dentro'} ${fmt(g.mm || 0)} mm`, alisa: 'Alisar', corta: 'Cortar', canto: g.red ? 'Redondear canto' : 'Biselar canto', dobla: `Doblar ${g.ang}°`, tuerce: `Retorcer ${Math.abs(g.ang)}°`, cruza: 'Para cortar, mantén pulsado antes de trazar' })[g.k];
@@ -155,7 +156,7 @@ function suelta3(t) {
   if (Math.max(...t.p.map(q => dist(q, t.p[0]))) < 9) { dibuja(mod); if (t.corte) di('Mantén pulsado y, sin soltar, traza la línea de corte.'); else toque3(t); return; }
   const g = lee3(t.p, t, true); if (!g || g.k === 'nada') { dibuja(mod); di(t.corte ? 'La línea de corte es muy corta.' : t.def || t.base.op !== 'rev' ? 'No he entendido el gesto. Prueba otra vez.' : 'No he entendido el gesto. Para cambiar la forma, pulsa «Deformar».'); return; }
   if (g.k === 'lejos') { dibuja(mod); di('Empieza el trazo tocando la pieza. Para cambiar el tamaño, pulsa «Forma».'); return; }
-  if (g.k === 'cruza') { dibuja(mod); di('Para cortar, mantén pulsado antes de trazar. Para otro eje, vuelve al dibujo.'); return; }
+  if (g.k === 'cruza') { dibuja(mod); di('Para cortar, mantén pulsado antes de trazar. Para otro eje, vuelve al dibujo y toca dos puntos.'); return; }
   const m = aplica3(g, t); if (!m) { dibuja(mod); di(g.mal || 'Ese gesto no llega a la pieza.'); return; }
   const cabe = () => { const b = cajaEn(mod); if (b.x0 < 0 || b.y0 < 0 || b.x1 > W || b.y1 > H || Math.max(b.w / W, b.h / H) < .3) ve(encuadre(esFrente())); };
   if (DIRECTOS.includes(g.k)) { fija(m); di(dice3(g, m)); cabe(); }
@@ -169,12 +170,13 @@ function toque3(t) {
   const k = factor(mod), [lo, hi] = t.caja, g = Math.max(1, Math.round(Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) * .06) / 2); intenta(agrega(mod, { k: 'vacia', p: entre(t.en.p, k), n: S3.uni(t.en.n.map((x, i) => x * k[i])), g: g / mod.tam }), `Vaciado con pared de ${fmt(g)} mm.`);
 }
 const alPlano2 = (t, p) => { const c = { ...C }; Object.assign(C, t.cam); coloca(); const r = alPlano(p); Object.assign(C, c); coloca(); return r; };
-const dice = (g, m) => ({ eje: `Eje ${g.t === 'v' ? 'vertical' : 'horizontal'}`, giro: g.cerrado ? 'Revolución completa' : `Revolución ${g.ang}°`, ext: m && `Extrusión ${fmt(Math.abs(m.fondo))} mm`, esc: m && `${g.s > 0 ? 'Agranda' : 'Reduce'} a ${Math.round(m.esc * 100)} %`, casi: 'Eje: atraviesa todo el dibujo', sinEje: 'Primero traza el eje' })[g.k];
+const dice = (g, m) => ({ giro: g.cerrado ? 'Revolución completa' : `Revolución ${g.ang}°`, ext: m && `Extrusión ${fmt(Math.abs(m.fondo))} mm`, esc: m && `${g.s > 0 ? 'Agranda' : 'Reduce'} a ${Math.round(m.esc * 100)} %`, casi: 'Para el eje, toca dos puntos', sinEje: 'Primero toca dos puntos para el eje' })[g.k];
 function empieza(p) {
   if (pluma) { if (meta) { Object.assign(C, meta); meta = null; } coloca(); tr = { p: [p], pluma: true }; return; }
   if (!activas(mod).length) { di('Todas las piezas están quitadas. Toca una para ponerla.'); return; }
   if (meta) { Object.assign(C, meta); meta = null; } coloca(); const o = px([C.x, C.y, C.z]), z = px([C.x, C.y, C.z + C.d * .02]);
   tr = { p: [p], base: mod, B: cajaPx(mod), cam: { ...C }, ppm: pxmm(), plano: esFrente(), zPx: [z[0] - o[0], z[1] - o[1]], k: null };
+  if (!mod.op && !demo) { const t = tr; t.reloj = setTimeout(() => { if (tr === t && t.p.every(q => dist(t.p[0], q) < 9) && toca(t.p[0])) { t.hecho = true; navigator.vibrate?.(30); } }, 500); }
   if (mod.op && ultimo) {
     const e = cam.matrixWorld.elements, t = tr; Object.assign(t, { tres: true, def: deformar, ejes, P: ultimo.P, L: ultimo.L, sil: silueta(ultimo.P, ultimo.N), caja: cota3(mod), ejeX: [e[0], e[1], e[2]], ejeY: [e[4], e[5], e[6]] }); t.en = t.sil.toca(p, 30); t.dBor = t.sil.borde(p).d;
     // Mantener pulsado sin moverse: corte. Tocando la pieza en «Deformar» se espera más, para no confundirlo con un tirón lento.
@@ -182,14 +184,14 @@ function empieza(p) {
   }
 }
 function sigue(p) {
-  if (!tr || dist(p, tr.p.at(-1)) < 2.5) return; tr.p.push(p); lapiz();
+  if (!tr || tr.hecho || dist(p, tr.p.at(-1)) < 2.5) return; tr.p.push(p); lapiz();
   if (!tr.pend) { tr.pend = true; const t = tr; requestAnimationFrame(() => { t.pend = false; if (tr === t) vivo(); }); }
 }
 function vivo() {
   if (tr.pluma) { const g = reconoce(tr.p); di(g ? g.n : '…', true); return; }
   if (tr.tres) return vivo3(); const g = lee(tr.p, tr.B, tr.base, false), m = g && aplica(g, tr), k = g?.k || null; lapiz();
   if (g) di(dice(g, m), true); else di('…', true);
-  const ver = m && k !== 'eje' ? m : tr.base; if (ver !== tr.ver) { dibuja(ver, 40); tr.ver = ver; }
+  const ver = m || tr.base; if (ver !== tr.ver) { dibuja(ver, 40); tr.ver = ver; }
   if (k !== tr.k) {
     tr.k = k;
     if (k === 'ext' && tr.plano) { const s = g.dx * g.dy < 0 ? 1 : -1, c = caja(activas(tr.base)); ve({ x: 0, y: 0, z: 0, d: tr.cam.d * 1.25, th: .5 * s, ph: .36, ...(c && { x: (c.x0 + c.x1) / 2, y: (c.y0 + c.y1) / 2 }) }); tr.s = s; }
@@ -198,22 +200,39 @@ function vivo() {
   }
 }
 function suelta() {
-  if (!tr) return; const t = tr; if (t.pluma) { tr = null; lapiz(); di(''); trazoPluma(t.p); return; } clearTimeout(t.reloj); if (t.tres) { tr = null; lapiz(); suelta3(t); return; } const g = lee(t.p, t.B, t.base, true), m = g && aplica(g, t); tr = null; lapiz();
-  if (!g && t.p.length < 5) { dibuja(mod); toca(t.p[0]); return; }
-  if (!m) { dibuja(mod); if (t.plano) ve({ ...t.cam }); di(g?.k === 'casi' ? 'Para el eje, la línea tiene que atravesar todo el dibujo.' : g?.k === 'sinEje' ? 'Antes del círculo, traza el eje: una línea que atraviese el dibujo.' : 'No he entendido el gesto. Prueba otra vez.'); return; }
+  if (!tr) return; const t = tr; if (t.pluma) { tr = null; lapiz(); di(''); trazoPluma(t.p); return; } clearTimeout(t.reloj); if (t.tres) { tr = null; lapiz(); suelta3(t); return; } tr = null; lapiz(); if (t.hecho) return;
+  if (Math.max(...t.p.map(q => dist(q, t.p[0]))) < 9) { dibuja(mod); tocaEje(t.p[0]); return; } puntoEje = null; lapiz();
+  const g = lee(t.p, t.B, t.base, true), m = g && aplica(g, t);
+  if (!m) { dibuja(mod); if (t.plano) ve({ ...t.cam }); di(g?.k === 'casi' ? 'Para el eje de giro, toca dos puntos. Para la extrusión, empieza el trazo dentro del dibujo.' : g?.k === 'sinEje' ? 'Antes del círculo, pon el eje: toca dos puntos.' : 'No he entendido el gesto. Prueba otra vez.'); return; }
   fija(m);
-  if (g.k === 'eje') { frente(); di('Eje puesto. Ahora haz un círculo: cerrado, vuelta completa.'); }
-  else { di(dice(g, m) + (g.k === 'ext' || g.k === 'giro' ? '. Pulsa «Deformar» para trabajar la forma.' : '')); if (g.k === 'esc') { const b = cajaEn(m); if (b.w > W * .8 || b.h > H * .8 || Math.max(b.w / W, b.h / H) < .3) { ve(encuadre(!m.op || esFrente())); } else if (t.plano) ve({ ...t.cam }); } else if (t.plano) tresD(t.s || 1); else ve(encuadre(false)); }
+  di(dice(g, m) + (g.k === 'ext' || g.k === 'giro' ? '. Pulsa «Deformar» para trabajar la forma.' : '')); if (g.k === 'esc') { const b = cajaEn(m); if (b.w > W * .8 || b.h > H * .8 || Math.max(b.w / W, b.h / H) < .3) { ve(encuadre(!m.op || esFrente())); } else if (t.plano) ve({ ...t.cam }); } else if (t.plano) tresD(t.s || 1); else ve(encuadre(false));
 }
 const cajaEn = m => { coloca(); return cajaPx(m); };
+// Mantener pulsada una pieza del dibujo la quita o la pone.
 function toca(p) {
-  if (mod.op || !p) return; coloca(); const q = alPlano(p); if (!q) return; const i = piezas(mod).findIndex(pz => enPieza(q, pz)); if (i < 0) return;
-  const off = mod.off.includes(i) ? mod.off.filter(x => x !== i) : [...mod.off, i]; fija({ ...mod, off }); di(off.includes(i) ? 'Pieza quitada. Tócala otra vez para ponerla.' : 'Pieza puesta.');
+  if (mod.op || !p) return false; coloca(); const q = alPlano(p); if (!q) return false; const i = piezas(mod).findIndex(pz => enPieza(q, pz)); if (i < 0) return false;
+  const off = mod.off.includes(i) ? mod.off.filter(x => x !== i) : [...mod.off, i]; fija({ ...mod, off }); di(off.includes(i) ? 'Pieza quitada. Mantén pulsado otra vez para ponerla.' : 'Pieza puesta.'); return true;
+}
+/* ---- Eje de giro: la recta que pasa por dos toques ---- */
+let puntoEje = null;
+// Un toque cerca de una esquina del dibujo va a la esquina exacta.
+function imanEje(p) { let m = 16, r = null; for (const pz of activas(mod)) for (const c of pz) for (const e of aristas(c)) if (e.viva) { const d = dist(px([...e.a, 0]), p); if (d < m) { m = d; r = e.a; } } return r ? { p: r, fijo: true } : { p: alPlano(p) }; }
+function tocaEje(s) {
+  if (mod.op) return; coloca(); const b = imanEje(s); if (!b.p) return;
+  if (!puntoEje) { puntoEje = b; lapiz(); di('Primer punto del eje. Toca el segundo.'); return; }
+  const a = puntoEje; puntoEje = null; if (dist(px([...a.p, 0]), px([...b.p, 0])) < 18) { lapiz(); di('Punto quitado.'); return; }
+  let d = [b.p[0] - a.p[0], b.p[1] - a.p[1]]; const l = Math.hypot(...d), g = Math.atan2(Math.abs(d[1]), Math.abs(d[0])) / RAD, dos = a.fijo && b.fijo; let eje, n;
+  if (g > (dos ? 89.9 : 85) || g < (dos ? .1 : 5)) { // Casi recto: vertical u horizontal exacto, con imán al centro y a los bordes.
+    const t = g > 45 ? 'v' : 'h', i = t === 'v' ? 0 : 1, c = caja(activas(mod)), lo = i ? c.y0 : c.x0, tam = i ? c.h : c.w; let v = a.fijo ? a.p[i] : b.fijo ? b.p[i] : (a.p[i] + b.p[i]) / 2;
+    if (!a.fijo && !b.fijo) for (const x of [lo + tam / 2, lo, lo + tam]) if (Math.abs(v - x) < tam * .035) v = x; eje = { t, c: v / mod.esc }; n = t === 'v' ? 'vertical' : 'horizontal';
+  } else { d = d.map(x => x / l * Math.sign(d[1])); eje = { t: 'l', p: a.p.map(x => x / mod.esc), d }; n = `inclinado ${Math.round(Math.atan2(d[1], d[0]) / RAD)}°`; }
+  fija({ ...mod, op: null, eje, ang: 360, lado: 'ambos', ops: [], tam: 1, ori: null }); lapiz(); frente(); di(`Eje ${n}. Ahora haz un círculo: cerrado, vuelta completa.`);
 }
 const ctx = $('trazo').getContext('2d');
 function lapiz() {
   ctx.clearRect(0, 0, W, H);
   if (pluma) { ctx.strokeStyle = colTexto; ctx.lineWidth = 4; ctx.lineCap = ctx.lineJoin = 'round'; for (const t of pluma.tramos) { const q = t.map(p => px([...p, 0])); ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.stroke(); ctx.fillStyle = cGesto; for (const p of [q[0], q.at(-1)]) { ctx.beginPath(); ctx.arc(...p, 7, 0, 7); ctx.fill(); } } }
+  if (puntoEje && !mod.op && !pluma) { const q = px([...puntoEje.p, 0]); ctx.fillStyle = cGesto; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(...q, 9, 0, 7); ctx.fill(); ctx.stroke(); }
   if (!tr) return; ctx.strokeStyle = cGesto; ctx.lineWidth = 5; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); tr.p.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.stroke();
   for (const q of [tr.p[0], tr.p.at(-1)]) { ctx.beginPath(); ctx.arc(...q, 6, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke(); }
   if (tr.corte && tr.p.length > 1) { const a = tr.p[0], b = tr.p.at(-1), l = dist(a, b) || 1, u = [(b[0] - a[0]) / l * 2e3, (b[1] - a[1]) / l * 2e3]; ctx.setLineDash([10, 7]); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(a[0] - u[0], a[1] - u[1]); ctx.lineTo(b[0] + u[0], b[1] + u[1]); ctx.stroke(); ctx.setLineDash([]); }

@@ -26,7 +26,7 @@ zona.addEventListener('wheel', e => { e.preventDefault(); if (!tr) amplia(Math.e
 
 /* ---- Demostración de cada gesto con el mismo motor ---- */
 const TAR = {
-  eje: ['Eje de giro', 'M10 9h20v22H10Z', 'M20 3v34'], circulo: ['Revolución', 'M10 9h20v22H10Z', 'M31 13A14 14 0 1 0 33 24'], inclinada: ['Extrusión', 'M6 14h20v22H6Z', 'M24 16 37 4'], escala: ['Agrandar', 'M4 9h18v22H4Z', 'M26 20h11'],
+  eje: ['Eje de giro', 'M10 9h20v22H10Z', 'M12 33 28 7M12 30a3 3 0 1 0 .1 0M28 4a3 3 0 1 0 .1 0'], circulo: ['Revolución', 'M10 9h20v22H10Z', 'M31 13A14 14 0 1 0 33 24'], inclinada: ['Extrusión', 'M6 14h20v22H6Z', 'M24 16 37 4'], escala: ['Agrandar', 'M4 9h18v22H4Z', 'M26 20h11'],
   tam: ['Tamaño', 'M4 9h18v22H4Z', 'M26 20h11M33 16l4 4-4 4'], corta: ['Cortar', 'M10 9h20v22H10Z', 'M4 24 37 14M4 21a3 3 0 1 0 .1 0'], vacia: ['Vaciar', 'M9 12h22v22H9Z', 'M20 9a3 3 0 1 0 .1 0M20 4a8 8 0 1 0 .1 0'],
   tira: ['Estirar', 'M6 12h20v22H6Z', 'M24 20 37 12M24 17a3 3 0 1 0 .1 0'], alisa: ['Alisar', 'M7 8h26v24H7Z', 'M9 26 14 13l5 13 5-13 5 13 4-13'], dobla: ['Doblar', 'M7 20h26v11H7Z', 'M6 15Q20 0 34 15'], tuerce: ['Retorcer', 'M14 8h12v24H14Z', 'M20 20c3-4 8 0 5 5s-15 3-14-6 14-14 22-3'], bisel: ['Biselar', 'M5 18h19v18H5Z', 'M20 6l6 11 9-8'], redondo: ['Redondear', 'M5 18h19v18H5Z', 'M17 6c0 15 14 15 14 0'],
   apoya: ['Apoyar cara', 'M10 8h20v20H10Z', 'M4 34h32M20 15a3 3 0 1 0 .1 0'], volcar: ['Volcar', 'M10 9h20v22H10Z', 'M20 5v29M15 29l5 5 5-5'], girar: ['Girar', 'M10 9h20v22H10Z', 'M5 20h30M30 15l5 5-5 5'], rodar: ['Rodar', 'M10 9h20v22H10Z', 'M31 11A14 14 0 1 0 34 22M31 4v7h-7']
@@ -36,14 +36,14 @@ const juego = () => !mod.op ? ['eje', 'circulo', 'inclinada', 'escala'] : ejes ?
 let nDemo = 0, antesDemo = null;
 const pausa = ms => new Promise(r => setTimeout(r, ms));
 function acabaDemo(msj = '') {
-  if (!demo) return; if (tr) { clearTimeout(tr.reloj); tr = null; } const a = antesDemo; demo = 0; antesDemo = null; tocado = null; if (String(mod.ori) !== String(a.mod.ori)) { coloca(); animaOri = true; }
+  if (!demo) return; if (tr) { clearTimeout(tr.reloj); tr = null; } const a = antesDemo; demo = 0; antesDemo = tocado = puntoEje = null; if (String(mod.ori) !== String(a.mod.ori)) { coloca(); animaOri = true; }
   mod = a.mod; dibuja(mod); lapiz(); ve(a.cam); di(msj);
 }
 // Tocar cualquier cosa corta la demostración, y ese toque ya cuenta.
 addEventListener('pointerdown', () => acabaDemo(), true); addEventListener('keydown', () => acabaDemo(), true);
 async function muestra(g) {
   if (demo || tr || !activas(mod).length) return; if (!mod.op && !esFrente()) frente(true); if (meta) { Object.assign(C, meta); meta = null; }
-  antesDemo = { mod, cam: { ...C } }; const id = demo = ++nDemo; tocado = null; coloca();
+  antesDemo = { mod, cam: { ...C } }; const id = demo = ++nDemo; tocado = puntoEje = null; coloca();
   if (g === 'circulo' && !mod.eje) { const c = caja(activas(mod)); fija({ ...mod, eje: { t: 'v', c: (c.x0 + c.x1) / 2 / mod.esc } }); coloca(); }
   const falta = await demuestra(g, id); if (demo !== id) return; if (falta) { acabaDemo(falta); return; }
   await pausa(80); if (demo !== id) return; await pausa(1500); if (demo === id) acabaDemo(`Así se hace «${TAR[g][0]}». Tu ${antesDemo.mod.op ? 'pieza' : 'dibujo'} sigue igual: ahora prueba tú.`);
@@ -57,10 +57,11 @@ async function demuestra(g, id) {
     for (let i = 0; i < L.length; i += 6) { const q = [0, 1, 2].map(k => (L[i + k] + L[i + 3 + k]) / 2), c = px(q), v = c[0] - c[1] - 1.5 * lejos(q) * pxmm(); if (v > m && s.ve(c, lejos(q))) { m = v; can = c; } }
   }
   if (g === 'vacia') { for (let i = 0; i < 2; i++) { empieza([alto[0], alto[1] + 8]); suelta(); await pausa(160); if (demo !== id) return; } return; }
+  if (g === 'eje') { for (const y of [Math.max(12, B.y0 - 22), Math.min(H - 12, B.y1 + 22)]) { empieza([cx, y]); lapiz(); await pausa(350); if (demo !== id) return; suelta(); await pausa(450); if (demo !== id) return; } return; }
   if (g === 'apoya') { empieza([der[0] - 8, der[1] + 12]); suelta(); return; }
   if ((g === 'bisel' || g === 'redondo') && !can) return 'Esta pieza no tiene ningún canto vivo a la vista.';
   const [ax, ay] = can || [0, 0], w = Math.min(W * .42, B.w * .6), xd = Math.min(B.x1 + 10, W - 60), f = {
-    eje: por([[cx, Math.max(6, B.y0 - 34)], [cx, Math.min(H - 6, B.y1 + 34)]]), circulo: t => [W / 2 + R * Math.sin(t * 6.283), H / 2 - R * Math.cos(t * 6.283)], inclinada: por([[B.x1 - B.w * .2, B.y0 + B.h * .16], [Math.min(W - 10, B.x1 + B.w * .22), Math.max(10, B.y0 - B.h * .16)]]), escala: por([[B.x1 + 10, cy], [Math.max(B.x1 + 44, Math.min(W - 8, B.x1 + B.w * .4)), cy]]),
+    circulo: t => [W / 2 + R * Math.sin(t * 6.283), H / 2 - R * Math.cos(t * 6.283)], inclinada: por([[B.x1 - B.w * .2, B.y0 + B.h * .16], [Math.min(W - 10, B.x1 + B.w * .22), Math.max(10, B.y0 - B.h * .16)]]), escala: por([[B.x1 + 10, cy], [Math.max(B.x1 + 44, Math.min(W - 8, B.x1 + B.w * .4)), cy]]),
     tam: por([[xd, cy], [xd + 50, cy]]), corta: por([[Math.max(4, B.x0 - 30), B.y0 + B.h * .3], [Math.min(W - 4, B.x1 + 30), B.y0 + B.h * .2]]), tira: por([[der[0] - 4, der[1] + 4], [der[0] + 48, der[1] - 26]]), alisa: por([[-30, 8], [-24, -26], [-17, 18], [-10, -26], [-3, 18], [4, -26], [10, 18]].map(q => [der[0] - 14 + q[0], der[1] + 26 + q[1]])),
     dobla: t => { const a = Math.PI * (.8 - .6 * t), y = Math.max(16, B.y0 - 30); return [cx + w * Math.cos(a) * 1.2, y + w * (1 - Math.sin(a)) * 1.2]; }, tuerce: t => { const r = Math.min(W * .47, Math.hypot(B.w, B.h) * .55) * (.75 + .25 * t), a = t * 9.6 - 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; },
     bisel: por([[ax + 4, ay - 40], [ax + 6, ay - 7], [ax + 38, ay - 14]]), redondo: t => { const a = Math.PI * (1 + t); return [ax + 6 + 15 * Math.cos(a), ay - 40 - 34 * Math.sin(a)]; }

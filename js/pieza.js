@@ -11,14 +11,14 @@ function guarda() { try { localStorage.setItem('d3dit', JSON.stringify({ dib, mo
 // Cada paso recuerda su dibujo: deshacer también recupera el trabajo anterior a «Nuevo», «Abrir» o un ejemplo.
 const deQuien = new WeakMap();
 function apunta(m) { hist.length = hist.length ? ih + 1 : 0; hist.push(m); ih = hist.length - 1; deQuien.set(m, dib); }
-function fija(m) { mod = m; if (demo) { dibuja(m); return; } apunta(m); if (hist.length > 80) { hist.shift(); ih--; } guarda(); pinta(); }
+function fija(m) { mod = m; puntoEje = null; if (demo) { dibuja(m); return; } apunta(m); if (hist.length > 80) { hist.shift(); ih--; } guarda(); pinta(); }
 function carga(nombre, { mat, claras }) {
   let a = normaliza(mat), b = normaliza(claras); const tot = a.concat(b); if (!tot.length) throw Error('No hay ninguna forma cerrada en este dibujo.');
   const c = caja(tot), cx = (c.x0 + c.x1) / 2, cy = (c.y0 + c.y1) / 2, min = c.w * c.h * 1e-5;
   const mv = l => l.filter(p => Math.abs(area(p[0])) > min).map(pz => pz.map(r => red(r.map(p => [p[0] - cx, p[1] - cy]))));
   a = mv(a); b = mv(b); dib = { nombre, piezas: a.concat(b) };
-  mod = nuevo(b.map((_, i) => a.length + i)); apunta(mod); cacheS.clear(); pluma = null; deformar = ejes = false; guarda(); modo(false); pinta(); frente(true);
-  di(dib.piezas.length > 1 ? 'Traza un gesto. Toca una pieza para quitarla o ponerla.' : 'Traza un gesto con el dedo sobre el dibujo.');
+  mod = nuevo(b.map((_, i) => a.length + i)); apunta(mod); cacheS.clear(); pluma = puntoEje = null; deformar = ejes = false; guarda(); modo(false); pinta(); frente(true);
+  di(dib.piezas.length > 1 ? 'Traza un gesto. Mantén pulsada una pieza para quitarla o ponerla.' : 'Traza un gesto con el dedo sobre el dibujo.');
 }
 
 /* ================= Sólidos ================= */
@@ -53,22 +53,25 @@ function extrusion(polis, z) {
   }
   return m;
 }
+// Eje de giro: 'v' y 'h' guardan su posición en c; 'l' es una recta cualquiera, por el punto p y con dirección d.
+// Aquí sale siempre como punto o, dirección d y lado n hacia el que crece el radio.
+const rectaEje = (e, esc) => e.t === 'v' ? { o: [e.c * esc, 0], d: [0, 1], n: [1, 0] } : e.t === 'h' ? { o: [0, e.c * esc], d: [1, 0], n: [0, 1] } : { o: e.p.map(x => x * esc), d: e.d, n: [e.d[1], -e.d[0]] };
 // Perfil de giro: coordenadas (radio, altura). Lo que cruza el eje se parte y se suma por los dos lados.
 let cachePerfil = {};
 function perfil(polis, eje, esc, lado, id) {
   const k = JSON.stringify([eje, esc, lado, id]); if (cachePerfil.k === k && cachePerfil.d === dib) return cachePerfil.v;
-  const c = eje.c * esc, G = 1e5, lados = s => clip.intersection(polis.map(pz => pz.map(r => red(r.map(p => eje.t === 'v' ? [s * (p[0] - c), p[1]] : [s * (p[1] - c), p[0]])))), [[[0, -G], [G, -G], [G, G], [0, G]]]);
+  const { o, d, n } = rectaEje(eje, esc), G = 1e5, lados = s => clip.intersection(polis.map(pz => pz.map(r => red(r.map(p => { const x = p[0] - o[0], y = p[1] - o[1]; return [s * (x * n[0] + y * n[1]), x * d[0] + y * d[1]]; })))), [[[0, -G], [G, -G], [G, G], [0, G]]]);
   let A = lado !== 'men' ? lados(1) : [], B = lado !== 'mas' ? lados(-1) : [], v;
   try { v = A.length && B.length ? clip.union(A, B) : A.length ? A : B; } catch { const t = m => m.reduce((s, p) => s + Math.abs(area(p[0])), 0); v = t(A) > t(B) ? A : B; }
   v = normaliza(v); cachePerfil = { k, d: dib, v }; return v;
 }
 function revolucion(per, eje, esc, grados, pasos) {
-  const m = malla(), todo = grados >= 360, n = Math.max(3, Math.ceil(pasos * grados / 360)), c = eje.c * esc;
+  const m = malla(), todo = grados >= 360, n = Math.max(3, Math.ceil(pasos * grados / 360)), { o, d, n: u } = rectaEje(eje, esc);
   const cs = Array.from({ length: n + 1 }, (_, i) => { const t = (todo ? i % n : i) * grados / n * RAD; return [Math.cos(t), Math.sin(t)]; });
-  const V = (p, q) => { const r = p[0] < 1e-3 ? 0 : p[0], x = r * q[0], z = -r * q[1] || 0; return eje.t === 'v' ? [c + x, p[1], z] : [p[1], c + x, z]; };
-  const D = (p, q) => eje.t === 'v' ? [p[0] * q[0], p[1], -p[0] * q[1]] : [p[1], p[0] * q[0], -p[0] * q[1]];
+  const V = (p, q) => { const r = p[0] < 1e-3 ? 0 : p[0], x = r * q[0]; return [o[0] + d[0] * p[1] + u[0] * x, o[1] + d[1] * p[1] + u[1] * x, -r * q[1] || 0]; };
+  const D = (p, q) => [d[0] * p[1] + u[0] * p[0] * q[0], d[1] * p[1] + u[1] * p[0] * q[0], -p[0] * q[1]];
   for (const pz of per) {
-    if (!todo) tapa(pz, (a, b, d) => { for (const [q, s] of [[cs[0], 1], [cs[n], -1]]) { const w = eje.t === 'v' ? [s * q[1], 0, s * q[0]] : [0, s * q[1], s * q[0]]; m.tri(V(a, q), V(b, q), V(d, q), w, w, w); } });
+    if (!todo) tapa(pz, (a, b, g) => { for (const [q, s] of [[cs[0], 1], [cs[n], -1]]) { const w = [u[0] * s * q[1], u[1] * s * q[1], s * q[0]]; m.tri(V(a, q), V(b, q), V(g, q), w, w, w); } });
     for (const r of pz) for (const e of aristas(r)) {
       if (!todo) for (const q of [cs[0], cs[n]]) m.L.push(...V(e.a, q), ...V(e.b, q));
       if (e.a[0] < 1e-3 && e.b[0] < 1e-3) continue;

@@ -6,7 +6,7 @@ const mide = p => pxmm() && alPlano(p), IMAN = 24;
 let volver = false, cara = null, plumaD = 0, camAnt = null;
 // en: cara tocada del sólido, o { fuera: true } para el plano central. Sin nada, dibujo desde cero.
 function abrePluma(en) {
-  cancela(); esperaCara = false; suelo = null; const vacio = en?.nuevo; if (vacio) en = null; const propio = !en && !vacio && dib?.nombre === 'Dibujo', as = Math.min(1, W / H), aD = x => x / 2 / Math.tan(FOV / 2 * RAD); camAnt = { ...C }; cara = null; volver = !!vacio;
+  cancela(); esperaCara = false; suelo = puntoEje = null; const vacio = en?.nuevo; if (vacio) en = null; const propio = !en && !vacio && dib?.nombre === 'Dibujo', as = Math.min(1, W / H), aD = x => x / 2 / Math.tan(FOV / 2 * RAD); camAnt = { ...C }; cara = null; volver = !!vacio;
   if (en) {
     const [lo, hi] = cota3(mod), tm = Math.max(...hi.map((x, i) => x - lo[i])); let n = en.p ? en.n : [0, 0, 1]; const e = n.findIndex(x => Math.abs(x) > .985); if (e >= 0) n = n.map((x, i) => i === e ? Math.sign(x) : 0);
     const qi = inv(oriDe(mod)); let up = gira(qi, [0, 1, 0]); const pa = S3.dot(up, n); if (Math.abs(pa) > .9) up = gira(qi, [0, 0, -Math.sign(pa)]); const v = S3.uni(S3.sum(up, n, -S3.dot(up, n))), o = en.p || lo.map((x, i) => (x + hi[i]) / 2); if (!en.p && mod.op === 'rev') o[2] = 0;

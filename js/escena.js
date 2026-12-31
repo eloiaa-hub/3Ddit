@@ -20,7 +20,7 @@ function dibuja(m, pasos) {
   if (s) grupo.add(new T.Mesh(geo(s.P, s.N), M.sol), new T.LineSegments(geo(s.L), M.arista));
   else { const p = []; for (const pz of pol) tapa(pz, (a, b, c) => p.push(...a, 0, ...b, 0, ...c, 0)); if (p.length) grupo.add(new T.Mesh(geo(p), M.plano)); }
   if (!s) { const l = []; for (const i of m.off) for (const r of piezas(m)[i]) r.forEach((p, j) => l.push(...p, 0, ...r[(j + 1) % r.length], 0)); if (l.length) grupo.add(new T.LineSegments(geo(l), M.off)); }
-  if (m.eje && m.op !== 'ext' && !m.ops.length && m.tam === 1) { const c = caja(pol.length ? pol : dib.piezas), k = m.eje.c * m.esc, e = .14 * Math.max(c.w, c.h); const o = new T.LineSegments(geo(m.eje.t === 'v' ? [k, c.y0 - e, 0, k, c.y1 + e, 0] : [c.x0 - e, k, 0, c.x1 + e, k, 0]), M.eje); o.renderOrder = 5; grupo.add(o); }
+  if (m.eje && m.op !== 'ext' && !m.ops.length && m.tam === 1) { const c = caja(pol.length ? pol : dib.piezas), r = rectaEje(m.eje, m.esc), l = [[c.x0, c.y0], [c.x1, c.y0], [c.x1, c.y1], [c.x0, c.y1]].map(p => (p[0] - r.o[0]) * r.d[0] + (p[1] - r.o[1]) * r.d[1]), e = .14 * Math.max(c.w, c.h), en = t => [r.o[0] + r.d[0] * t, r.o[1] + r.d[1] * t, 0]; const o = new T.LineSegments(geo([...en(Math.min(...l) - e), ...en(Math.max(...l) + e)]), M.eje); o.renderOrder = 5; grupo.add(o); }
   rejilla.renderOrder = -1; rejilla.visible = !s; rejillaDe(caja(pol.length ? pol : dib.piezas));
   $('medidas').textContent = pol.length ? texto(m, pol) : 'Todas las piezas están quitadas';
   suelo = null; if (ejes && s) { ponSuelo(); rejilla.visible = true; } sucio = true;
@@ -77,6 +77,6 @@ function bucle(t) {
   const dt = Math.min(50, t - tAnt); tAnt = t;
   if (meta) { const f = 1 - Math.exp(-dt / 90); let q = 0; for (const k in meta) { const d = meta[k] - C[k]; C[k] += d * f; q += Math.abs(d) / (k === 'th' || k === 'ph' ? .3 : C.d); } if (q < .002) { Object.assign(C, meta); meta = null; } sucio = true; }
   if (animaOri) { const q = oriDe(mod); if (quieto.matches || oriV.angleTo(q) < .004) animaOri = false; else oriV.slerp(q, 1 - Math.exp(-dt / 110)); sucio = true; }
-  if (sucio && mod) { sucio = false; coloca(); ren.render(esc, cam); triedro(); if (pluma) lapiz(); }
+  if (sucio && mod) { sucio = false; coloca(); ren.render(esc, cam); triedro(); if (pluma || puntoEje) lapiz(); }
   requestAnimationFrame(bucle);
 }
