@@ -10,12 +10,13 @@ Modelador 3D por gestos para móvil, tableta y PC. Convierte un dibujo vectorial
 | Círculo cerrado, después del eje | Revolución completa |
 | Círculo abierto, después del eje | Revolución abierta, con el ángulo trazado |
 | Línea inclinada desde el dibujo plano hacia fuera | Extrusión, según la longitud del trazo |
-| Línea diagonal alrededor del 3D ya hecho | Tira de un punto de control: hacia fuera lo saca, hacia la pieza lo hunde |
+| Línea diagonal alrededor del 3D ya hecho | Tira de esa zona como si fuera barro: hacia fuera la saca, hacia la pieza la hunde |
 | Línea horizontal o vertical fuera del dibujo | A la derecha agranda, a la izquierda reduce |
 | Toque en una pieza | La quita o la vuelve a poner |
 
 Dos dedos giran y amplían la vista. Tres dedos la desplazan.
 
+- **Modo dibujo:** líneas, arcos, círculos, rectángulos, polígonos y mano alzada, con el dedo.
 - **Entrada:** SVG, DXF e imágenes en blanco y negro (PNG, JPG).
 - **Salida:** STL y OBJ, en milímetros y con Z hacia arriba.
 
