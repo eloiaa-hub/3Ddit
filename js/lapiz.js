@@ -96,8 +96,8 @@ function pintaPluma() {
   for (const o of [...grupo.children]) { o.geometry.dispose(); grupo.remove(o); } ultimo = null;
   if (cara) { const s = solido(mod), { o, u, v, n } = cara.M; for (const q of [new T.Mesh(geo(s.P, s.N), M.fan), new T.LineSegments(geo(s.L), M.arista)]) { q.matrixAutoUpdate = false; q.matrix.set(...u, -S3.dot(u, o), ...v, -S3.dot(v, o), ...n, -S3.dot(n, o), 0, 0, 0, 1); grupo.add(q); } }
   const p = []; for (const pz of pluma.mat) tapa(pz, (a, b, c) => p.push(...a, 0, ...b, 0, ...c, 0)); if (p.length) { const q = new T.Mesh(geo(p), cara ? M.sobre : M.plano); q.renderOrder = 4; grupo.add(q); }
-  rejilla.visible = true; rejillaDe({ w: 150, h: 150 }); rejilla.renderOrder = cara ? 3 : -1; const c = pluma.mat.length && caja(pluma.mat); $('medidas').textContent = c ? `${fmt(c.w)} × ${fmt(c.h)} mm` : 'Cuadrícula de 10 mm';
-  const o = $('ajustes'); o.textContent = ''; const bt = (t, f, cl) => { const b = document.createElement('button'); b.textContent = t; b.className = cl || ''; b.onclick = f; o.append(b); return b; };
+  rejilla.visible = true; rejillaDe({ w: 150, h: 150 }); rejilla.renderOrder = cara ? 3 : -1; const c = pluma.mat.length && caja(pluma.mat); $('medidas').textContent = c ? `${fmt(c.w)} × ${fmt(c.h)} mm` : tx('Cuadrícula de 10 mm');
+  const o = $('ajustes'); o.textContent = ''; const bt = (t, f, cl) => { const b = document.createElement('button'); b.textContent = tx(t); b.className = cl || ''; b.onclick = f; o.append(b); return b; };
   bt('Formas exactas', () => { exactas = !exactas; pintaPluma(); di(exactas ? 'Corrige rectas, círculos y rectángulos.' : 'Deja el trazo tal como lo haces.'); }).setAttribute('aria-pressed', exactas);
   bt('Borrar todo', () => fijaPluma({ mat: [], tramos: [] })).disabled = !pluma.mat.length && !pluma.tramos.length;
   bt('Cancelar', dejaPluma); const hay = pluma.mat.length || pluma.tramos.some(t => t.length > 2);

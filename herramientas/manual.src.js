@@ -1,7 +1,7 @@
-// Graba las animaciones del manual con la propia aplicación: node herramientas/manual.src.js carpeta [nombre...]
+// Graba las animaciones del manual con la propia aplicación: [IDIOMA=va] node herramientas/manual.src.js carpeta [nombre...]
 // Deja los fotogramas en la carpeta; herramientas/manual.py los convierte en manual/img/*.webp
 const fs = require('fs'), path = require('path'), { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
-const sal = process.argv[2], solo = process.argv.slice(3), raiz = 'file://' + path.resolve(__dirname, '../index.html');
+const sal = process.argv[2], idi = process.env.IDIOMA || 'es', solo = process.argv.slice(3), raiz = 'file://' + path.resolve(__dirname, '../3Ddit.html') + '?idioma=' + idi;
 
 // Todo esto se ejecuta dentro de la página, con sus propias funciones y variables.
 function guion() {
@@ -29,7 +29,7 @@ function guion() {
   const tresYa = () => { ve({ ...encuadre(false), th: .62, ph: .42 }, true); C.d *= 1.25; };
   const ext = z => { fija({ ...mod, op: 'ext', fondo: z }); tresYa(); }, rev = (c = 0, ang = 360) => { fija({ ...mod, eje: { t: 'v', c }, op: 'rev', ang }); tresYa(); };
   const bloque = () => { forma('Bloque', rect(80, 60)); ext(40); }, columna = () => { forma('Columna', rect(34, 110)); ext(34); }, cil = () => { forma('Vaso', rect(70, 90)); rev(); };
-  const def = () => { deformar = true; pinta(); }, eje3 = () => { ejes = true; pinta(); }, bt = t => [...document.querySelectorAll('footer button')].find(b => b.textContent.includes(t)), mudo = () => di('');
+  const def = () => { deformar = true; pinta(); }, eje3 = () => { ejes = true; pinta(); }, bt = t => [...document.querySelectorAll('footer button')].find(b => b.textContent.includes(tx(t))), mudo = () => di('');
   const G = {
     'dibujar-figuras': { todo: 1, pre() { ej(2); abrePluma({ nuevo: true }); }, *ir() { yield* traza(L([W / 2 - 110, H / 2 - 80], [W / 2 + 110, H / 2 - 80], [W / 2 + 110, H / 2 + 80], [W / 2 - 110, H / 2 + 80], [W / 2 - 110, H / 2 - 80]), 30); yield* espera(8); yield* traza(O(W / 2, H / 2, 45), 22); yield* espera(8); yield* boton(bt('Pasar a 3D')); yield* espera(8); } },
     'dibujar-lineas': { pre() { ej(2); abrePluma({ nuevo: true }); }, *ir() { const a = [W / 2 - 100, H / 2 + 70], b = [W / 2 + 100, H / 2 + 70], c = [W / 2 + 100, H / 2 - 20]; yield* traza(L(a, b), 13); yield* espera(3); yield* traza(L(b, c), 10); yield* espera(3); yield* traza(t => [W / 2 + 100 * Math.cos(t * Math.PI), H / 2 - 20 - 90 * Math.sin(t * Math.PI)], 18); yield* espera(3); yield* traza(L([W / 2 - 100, H / 2 - 20], a), 10); yield* espera(10); } },

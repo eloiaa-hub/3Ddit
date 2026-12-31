@@ -2,61 +2,83 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>3Ddit</title>
-<meta name="description" content="Modelador 3D por gestos para móvil, tableta y PC. Se abre un dibujo vectorial (SVG, DXF o imagen) y se convierte en sólido trazando líneas y círculos con el dedo: revolución, extrusión y escala. Exporta STL y OBJ. Vista 3D a pantalla completa con trazo magenta.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<link rel="stylesheet" href="css/estilo.css?v=3">
+<title>3Ddit — Modelado 3D con gestos</title>
+<meta name="description" content="Modelador 3D por gestos para móvil, tableta y PC. Dibuja con el dedo y conviértelo en una pieza para imprimir. Sin instalar nada.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="alternate" hreflang="es" href="https://eloiaa-hub.github.io/3Ddit/">
+<link rel="alternate" hreflang="ca" href="https://eloiaa-hub.github.io/3Ddit/index-va.html">
+<link rel="stylesheet" href="css/pagina.css?v=4">
 </head>
 <body>
 <header>
-  <h1>3Ddit</h1>
-  <button id="nuevo" title="Nuevo: lienzo en blanco" aria-label="Nuevo: lienzo en blanco"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6ZM12.500 11v6M9.500 14h6"/></svg><b>Nuevo</b></button>
-  <button id="abrir" title="Abrir un dibujo" aria-label="Abrir un dibujo"><svg class="i" viewBox="0 0 24 24"><path d="M3 19V5h6l2 3h10v11Z"/></svg><b>Abrir</b></button>
-  <button id="dibujar" title="Dibujar" aria-label="Dibujar"><svg class="i" viewBox="0 0 24 24"><path d="m4 20 1-4.500L16.500 4 20 7.500 8.500 19ZM14 6.500l3.500 3.500"/></svg><b>Dibujar</b></button>
-  <button id="ejemplos" title="Ejemplos y proyectos" aria-label="Ejemplos y proyectos"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h7v7H4ZM13 13h7v7h-7ZM17 3l4 7h-8ZM7.500 13.500a3.500 3.500 0 1 0 .01 0"/></svg><b>Ejemplos</b></button>
-  <button id="deshacer" title="Deshacer" aria-label="Deshacer"><svg class="i" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
-  <button id="rehacer" title="Rehacer" aria-label="Rehacer"><svg class="i" viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
-  <button id="exportar" class="prim" title="Guardar y exportar" aria-label="Guardar y exportar"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><b>Guardar</b></button>
-  <button id="ayuda" title="Ayuda" aria-label="Ayuda"><svg class="i" viewBox="0 0 24 24"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .6-1.500 1.200-1.500 2.300M12 18.500v.1"/></svg></button>
-</header>
-<main id="lienzo">
-  <canvas id="gl"></canvas><canvas id="trazo"></canvas>
-  <div id="aviso" role="status"></div>
-  <svg id="triedro" viewBox="-34 -34 68 68" role="img" aria-label="Ejes de la pieza: Z es hacia arriba"></svg>
-  <div id="medidas"></div>
-  <div id="vista">
-    <button id="modo" aria-pressed="false" title="Girar con un dedo" aria-label="Girar con un dedo"><svg class="i" viewBox="0 0 24 24"><path d="M4 12c0-2.500 3.600-4.500 8-4.500s8 2 8 4.500-3.600 4.500-8 4.500M12 3v18M15 13.500l-3 3 3 3"/></svg></button>
-    <button id="frente" title="Ver el dibujo de frente" aria-label="Ver el dibujo de frente"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14v14H5Z"/></svg></button>
-    <button id="tres" title="Ver en 3D" aria-label="Ver en 3D"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 8 4.500v9L12 21l-8-4.500v-9ZM4 7.500l8 4.500 8-4.500M12 12v9"/></svg></button>
+  <div class="envoltura">
+    <div class="alto"><a class="volver" href="https://eloiaa-hub.github.io/">← Eloiaasoft · todos los programas</a><nav class="idiomas" aria-label="Idioma"><a href="index.html" lang="es" title="Español" aria-current=page onclick="try{localStorage.setItem('d3dit.idioma','es')}catch(e){}">ES</a><a href="index-va.html" lang="ca-valencia" title="Valencià" onclick="try{localStorage.setItem('d3dit.idioma','va')}catch(e){}">VA</a></nav></div>
+    <div class="firma">Por Eloi A.A. · Modelado 3D</div>
+    <h1>Dibuja y dale volumen<br>con <span>gestos de los dedos</span></h1>
+    <p class="entrada">3Ddit convierte un dibujo plano en una pieza en 3D. Trazas una línea y coge fondo, haces un círculo y gira, tocas la pieza y la estiras como si fuera barro. Está pensado para el móvil y la tableta, y también funciona en el PC.</p>
+    <div class="etiquetas"><span>Móvil, tableta y PC</span><span>Sin instalar nada</span><span>Sin internet</span><span>SVG · DXF · imágenes</span><span>STL · OBJ</span><span>Español y valenciano</span></div>
   </div>
-  <div id="soltar">Suelta aquí el dibujo</div>
+</header>
+
+<main class="envoltura">
+  <div class="programas">
+    <article class="prog">
+      <figure><img src="img/portada.webp" width="1800" height="1013" alt="3Ddit estirando el borde de una pieza hacia fuera"></figure>
+      <div class="cuerpo">
+        <h2>3Ddit</h2>
+        <p>Un modelador 3D sin menús complicados: cada operación es un gesto.</p>
+        <ul>
+          <li>Dibujo con el dedo: líneas, arcos, círculos, rectángulos, polígonos y mano alzada</li>
+          <li>También abre dibujos SVG, DXF e imágenes en blanco y negro</li>
+          <li>Extrusión con un trazo, y revolución con dos toques y un círculo</li>
+          <li>Modo barro: toca la pieza y estira o hunde ese punto, con simetría si quieres</li>
+          <li>Cortar, vaciar, alisar, doblar, retorcer, biselar y redondear, cada uno con su gesto</li>
+          <li>Figuras que se suman o se restan sobre cualquier cara</li>
+          <li>Medidas exactas en milímetros después de cada gesto</li>
+          <li>Eliges qué lado queda arriba antes de exportar</li>
+          <li>Proyectos guardados para seguir otro día</li>
+          <li>Cada botón enseña su gesto sobre tu pieza, sin cambiarla</li>
+        </ul>
+        <div class="botones">
+          <a class="bt prim" href="3Ddit.html?idioma=es">Abrir el programa</a>
+          <a class="bt" href="manual/index.html">Manual animado</a>
+        </div>
+      </div>
+    </article>
+    <div class="galeria">
+      <img src="img/taza.webp" width="720" height="540" alt="Taza vaciada con su asa">
+      <img src="img/copa.webp" width="720" height="540" alt="Copa hecha por revolución">
+      <img src="img/columna.webp" width="720" height="540" alt="Columna retorcida">
+      <img src="img/placa.webp" width="720" height="540" alt="Placa con taladros y canto redondeado">
+      <img src="img/jarron.webp" width="720" height="540" alt="Forma deformada como barro">
+      <img src="img/arco.webp" width="720" height="540" alt="Barra doblada en arco">
+    </div>
+  </div>
+
+  <section class="flujo">
+    <h2 class="titulo">Del dibujo a la pieza</h2>
+    <div class="pasos">
+      <div class="paso"><b>Dibuja</b><p>Traza la figura con el dedo o abre un dibujo que ya tengas.</p><small>Dibujar · Abrir</small></div>
+      <div class="paso"><b>Dale volumen</b><p>Una línea hacia fuera le da fondo. Dos toques y un círculo la hacen girar.</p><small>Extrusión · Revolución</small></div>
+      <div class="paso"><b>Trabájala</b><p>Estira, corta, vacía, dobla o redondea, y añade otras figuras.</p><small>Forma · Deformar</small></div>
+      <div class="paso"><b>Sácala</b><p>Elige qué lado queda arriba y exporta la pieza para imprimirla.</p><small>Ejes · STL · OBJ</small></div>
+    </div>
+  </section>
+
+  <div class="descarga">
+    <div>
+      <h2 class="titulo">Para usarlo sin internet</h2>
+      <p>Descarga la carpeta completa, descomprímela y abre <b>index.html</b> o directamente <b>3Ddit.html</b>. Copia siempre la carpeta entera: el programa necesita <code>css</code>, <code>js</code> y <code>lib</code>.</p>
+    </div>
+    <a class="bt prim" href="https://github.com/eloiaa-hub/3Ddit/archive/refs/heads/main.zip">Descargar (ZIP)</a>
+  </div>
 </main>
+
 <footer>
-  <div id="ajustes"></div>
-  <div id="gestos" aria-label="Gestos: toca uno para ver cómo se hace">
+  <div class="envoltura">
+    <span>Three.js: MIT · polygon-clipping: MIT · Manifold: Apache-2.0</span>
+    <span>Parte de <a href="https://eloiaa-hub.github.io/">Eloiaasoft</a> · <a href="https://github.com/eloiaa-hub/3Ddit">Código en GitHub</a></span>
   </div>
 </footer>
-<input type="file" id="archivo" hidden>
-<dialog id="dEj"><h2>Mis proyectos</h2><div id="proyectos"></div><h2>Ejemplos</h2><div id="listaEj"></div><div class="fila"><button data-cerrar>Cerrar</button></div></dialog>
-<dialog id="dEx"><h2>Guardar y exportar</h2><label for="nombre">Nombre</label><input id="nombre" autocomplete="off"><h3>Proyecto, para seguir otro día</h3><div class="fila"><button class="prim" id="gAqui">Guardar en este aparato</button><button id="gArch">Descargar proyecto</button></div><h3>Pieza terminada</h3><p id="infoEx"></p><div class="fila"><button class="prim" id="stl">STL (impresión 3D)</button><button id="obj">OBJ</button><button id="gEjes">Cambiar qué lado queda arriba</button><button data-cerrar>Cerrar</button></div></dialog>
-<dialog id="dAy"><h2>Cómo se usa</h2>
-  <p>El manual enseña cada gesto con una animación de cómo se mueven los dedos.</p>
-  <div class="fila"><a class="prim boton" href="manual/index.html" target="_blank" rel="noopener">Ver el manual animado</a></div>
-  <h3>Lo básico</h3><p>1. Abre un dibujo o haz el tuyo con el lápiz.<br>2. Traza una línea desde dentro del dibujo hacia fuera para darle fondo. O toca dos puntos para poner el eje de giro y después traza un círculo, para hacerlo girar.<br>3. Usa «Deformar» para trabajar la pieza y «Ejes» para elegir qué lado queda arriba.<br>4. Guárdala o expórtala.</p>
-  <h3>Aprender un gesto</h3><p>Toca cualquiera de los botones de abajo y la aplicación hace el gesto delante de ti. Es solo una demostración: tu pieza no cambia.</p>
-  <h3>Mover la vista</h3><p>Dos dedos: girar y ampliar. Tres dedos: desplazar. En el PC: botón derecho para girar, Mayús y botón derecho para desplazar, rueda para ampliar.</p>
-  <h3>Borrar</h3><p>«Borrar todo» deja el lienzo en blanco. Con deshacer recuperas lo que había.</p>
-  <p>Por Eloi A.A. · <a href="https://eloiaa-hub.github.io/" style="color:var(--acento)">Eloiaasoft, todos los programas</a></p>
-  <div class="fila"><button data-cerrar>Cerrar</button></div></dialog>
-<script src="lib/vendor.js?v=3"></script>
-<script src="lib/manifold.js?v=3"></script>
-<script src="js/solidos.js?v=3"></script>
-<script src="js/dibujo.js?v=3"></script>
-<script src="js/pieza.js?v=3"></script>
-<script src="js/escena.js?v=3"></script>
-<script src="js/gestos.js?v=3"></script>
-<script src="js/lapiz.js?v=3"></script>
-<script src="js/entrada.js?v=3"></script>
-<script src="js/interfaz.js?v=3"></script>
 </body>
 </html>

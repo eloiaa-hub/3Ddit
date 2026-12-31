@@ -22,7 +22,7 @@ function dibuja(m, pasos) {
   if (!s) { const l = []; for (const i of m.off) for (const r of piezas(m)[i]) r.forEach((p, j) => l.push(...p, 0, ...r[(j + 1) % r.length], 0)); if (l.length) grupo.add(new T.LineSegments(geo(l), M.off)); }
   if (m.eje && m.op !== 'ext' && !m.ops.length && m.tam === 1) { const c = caja(pol.length ? pol : dib.piezas), r = rectaEje(m.eje, m.esc), l = [[c.x0, c.y0], [c.x1, c.y0], [c.x1, c.y1], [c.x0, c.y1]].map(p => (p[0] - r.o[0]) * r.d[0] + (p[1] - r.o[1]) * r.d[1]), e = .14 * Math.max(c.w, c.h), en = t => [r.o[0] + r.d[0] * t, r.o[1] + r.d[1] * t, 0]; const o = new T.LineSegments(geo([...en(Math.min(...l) - e), ...en(Math.max(...l) + e)]), M.eje); o.renderOrder = 5; grupo.add(o); }
   rejilla.renderOrder = -1; rejilla.visible = !s; rejillaDe(caja(pol.length ? pol : dib.piezas));
-  $('medidas').textContent = pol.length ? texto(m, pol) : 'Todas las piezas están quitadas';
+  $('medidas').textContent = pol.length ? texto(m, pol) : tx('Todas las piezas están quitadas');
   suelo = null; if (ejes && s) { ponSuelo(); rejilla.visible = true; } sucio = true;
 }
 function cota3(m) {

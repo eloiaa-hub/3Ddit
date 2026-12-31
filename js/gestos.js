@@ -173,7 +173,7 @@ const alPlano2 = (t, p) => { const c = { ...C }; Object.assign(C, t.cam); coloca
 const dice = (g, m) => ({ giro: g.cerrado ? 'Revolución completa' : `Revolución ${g.ang}°`, ext: m && `Extrusión ${fmt(Math.abs(m.fondo))} mm`, esc: m && `${g.s > 0 ? 'Agranda' : 'Reduce'} a ${Math.round(m.esc * 100)} %`, casi: 'Para el eje, toca dos puntos', sinEje: 'Primero toca dos puntos para el eje' })[g.k];
 function empieza(p) {
   if (pluma) { if (meta) { Object.assign(C, meta); meta = null; } coloca(); tr = { p: [p], pluma: true }; return; }
-  if (!activas(mod).length) { di('Todas las piezas están quitadas. Toca una para ponerla.'); return; }
+  if (mod.op && !activas(mod).length) { di('Todas las piezas están quitadas.'); return; }
   if (meta) { Object.assign(C, meta); meta = null; } coloca(); const o = px([C.x, C.y, C.z]), z = px([C.x, C.y, C.z + C.d * .02]);
   tr = { p: [p], base: mod, B: cajaPx(mod), cam: { ...C }, ppm: pxmm(), plano: esFrente(), zPx: [z[0] - o[0], z[1] - o[1]], k: null };
   if (!mod.op && !demo) { const t = tr; t.reloj = setTimeout(() => { if (tr === t && t.p.every(q => dist(t.p[0], q) < 9) && toca(t.p[0])) { t.hecho = true; navigator.vibrate?.(30); } }, 500); }
@@ -189,7 +189,7 @@ function sigue(p) {
 }
 function vivo() {
   if (tr.pluma) { const g = reconoce(tr.p); di(g ? g.n : '…', true); return; }
-  if (tr.tres) return vivo3(); const g = lee(tr.p, tr.B, tr.base, false), m = g && aplica(g, tr), k = g?.k || null; lapiz();
+  if (tr.tres) return vivo3(); if (!activas(mod).length) return; const g = lee(tr.p, tr.B, tr.base, false), m = g && aplica(g, tr), k = g?.k || null; lapiz();
   if (g) di(dice(g, m), true); else di('…', true);
   const ver = m || tr.base; if (ver !== tr.ver) { dibuja(ver, 40); tr.ver = ver; }
   if (k !== tr.k) {
@@ -200,7 +200,7 @@ function vivo() {
   }
 }
 function suelta() {
-  if (!tr) return; const t = tr; if (t.pluma) { tr = null; lapiz(); di(''); trazoPluma(t.p); return; } clearTimeout(t.reloj); if (t.tres) { tr = null; lapiz(); suelta3(t); return; } tr = null; lapiz(); if (t.hecho) return;
+  if (!tr) return; const t = tr; if (t.pluma) { tr = null; lapiz(); di(''); trazoPluma(t.p); return; } clearTimeout(t.reloj); if (t.tres) { tr = null; lapiz(); suelta3(t); return; } tr = null; lapiz(); if (t.hecho) return; if (!activas(mod).length) { di('Todas las piezas están quitadas. Mantén pulsada una para ponerla.'); return; }
   if (Math.max(...t.p.map(q => dist(q, t.p[0]))) < 9) { dibuja(mod); tocaEje(t.p[0]); return; } puntoEje = null; lapiz();
   const g = lee(t.p, t.B, t.base, true), m = g && aplica(g, t);
   if (!m) { dibuja(mod); if (t.plano) ve({ ...t.cam }); di(g?.k === 'casi' ? 'Para el eje de giro, toca dos puntos. Para la extrusión, empieza el trazo dentro del dibujo.' : g?.k === 'sinEje' ? 'Antes del círculo, pon el eje: toca dos puntos.' : 'No he entendido el gesto. Prueba otra vez.'); return; }

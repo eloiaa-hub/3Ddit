@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ca-valencia">
+<head>
+<meta charset="utf-8">
+<title>Manual de 3Ddit</title>
+<meta name="description" content="Manual de 3Ddit: cada gest amb una animació de com es mouen els dits.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="alternate" hreflang="es" href="https://eloiaa-hub.github.io/3Ddit/manual/">
+<link rel="alternate" hreflang="ca" href="https://eloiaa-hub.github.io/3Ddit/manual/index-va.html">
+<link rel="stylesheet" href="manual.css?v=4">
+</head>
+<body>
+<header><h1>Manual de 3Ddit</h1><nav class="idiomas" aria-label="Idioma"><a href="index.html" lang="es" title="Español" onclick="try{localStorage.setItem('d3dit.idioma','es')}catch(e){}">ES</a><a href="index-va.html" lang="ca-valencia" title="Valencià" aria-current=page onclick="try{localStorage.setItem('d3dit.idioma','va')}catch(e){}">VA</a></nav><a class="volver" href="../3Ddit.html?idioma=va">Obrir 3Ddit</a></header>
+<nav class="apartados" aria-label="Apartats"><a href="#dibujar">Dibuixar</a><a href="#dar-volumen">Donar volum</a><a href="#forma">Forma</a><a href="#deformar">Deformar</a><a href="#ejes">Eixos</a><a href="#vista">Moure la vista</a></nav>
+<main>
+<section id="dibujar">
+<h2>Dibuixar</h2>
+<p>Prem el llapis, o «Nou» per a començar amb el llenç en blanc.</p>
+<div class="gestos">
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/dibujar-figuras-fija.webp"><img src="img/va/dibujar-figuras.webp" width="585" height="858" loading="lazy" alt="Animació: Figures tancades"></picture><figcaption><h3>Figures tancades</h3><p>Traça un rectangle, un cercle o un polígon sense alçar el dit. Una figura dins d’una altra obri un forat. En acabar, «Passar a 3D».</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/dibujar-lineas-fija.webp"><img src="img/va/dibujar-lineas.webp" width="585" height="555" loading="lazy" alt="Animació: Línies i arcs"></picture><figcaption><h3>Línies i arcs</h3><p>Comença cada traç on ha acabat l’anterior. Quan el contorn es tanca, s’ompli.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/quitar-pieza-fija.webp"><img src="img/va/quitar-pieza.webp" width="585" height="555" loading="lazy" alt="Animació: Posar i llevar peces"></picture><figcaption><h3>Posar i llevar peces</h3><p>Amb el dibuix preparat, mantín el dit quiet sobre una peça per a llevar-la o tornar a posar-la.</p></figcaption></figure>
+</div>
+</section>
+<section id="dar-volumen">
+<h2>Donar volum</h2>
+<p>Amb el dibuix pla, un traç el convertix en 3D.</p>
+<div class="gestos">
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/extrusion-fija.webp"><img src="img/va/extrusion.webp" width="585" height="555" loading="lazy" alt="Animació: Extrusió"></picture><figcaption><h3>Extrusió</h3><p>Línia recta que comença dins del dibuix i ix cap a fora. Com més llarga, més fons.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/revolucion-eje-fija.webp"><img src="img/va/revolucion-eje.webp" width="585" height="555" loading="lazy" alt="Animació: Revolució completa"></picture><figcaption><h3>Revolució completa</h3><p>Toca dos punts: la recta que els unix és l’eix de gir. Després, un cercle tancat.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/eje-inclinado-fija.webp"><img src="img/va/eje-inclinado.webp" width="585" height="555" loading="lazy" alt="Animació: Eix inclinat"></picture><figcaption><h3>Eix inclinat</h3><p>Els dos punts poden anar en qualsevol direcció. Prop d’un cantó, el toc va al cantó exacte. Tocar una altra vegada el mateix punt el lleva.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/revolucion-abierta-fija.webp"><img src="img/va/revolucion-abierta.webp" width="585" height="555" loading="lazy" alt="Animació: Revolució oberta"></picture><figcaption><h3>Revolució oberta</h3><p>Amb l’eix posat, deixa el cercle sense tancar. La peça gira el mateix angle que traces.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/escala-dibujo-fija.webp"><img src="img/va/escala-dibujo.webp" width="585" height="555" loading="lazy" alt="Animació: Grandària del dibuix"></picture><figcaption><h3>Grandària del dibuix</h3><p>Línia horitzontal o vertical fora del dibuix. A la dreta engrandix i a l’esquerra reduïx.</p></figcaption></figure>
+</div>
+</section>
+<section id="forma">
+<h2>Forma</h2>
+<p>Canvis que afecten la peça sencera.</p>
+<div class="gestos">
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/tamano-fija.webp"><img src="img/va/tamano.webp" width="585" height="555" loading="lazy" alt="Animació: Grandària"></picture><figcaption><h3>Grandària</h3><span class="modo">Forma</span><p>Recta fora de la peça. Si t’allunyes, s’engrandix. Si t’acostes, es reduïx.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/circulo-3d-fija.webp"><img src="img/va/circulo-3d.webp" width="585" height="555" loading="lazy" alt="Animació: Angle de gir"></picture><figcaption><h3>Angle de gir</h3><span class="modo">Forma</span><p>En una peça de revolució, un cercle canvia quant gira.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/cortar-fija.webp"><img src="img/va/cortar.webp" width="585" height="555" loading="lazy" alt="Animació: Tallar"></picture><figcaption><h3>Tallar</h3><span class="modo">Forma o Deformar</span><p>Mantín el dit quiet un moment i, sense soltar, traça la línia. «L’altre costat» et dona el tros contrari.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/vaciar-fija.webp"><img src="img/va/vaciar.webp" width="585" height="555" loading="lazy" alt="Animació: Buidar"></picture><figcaption><h3>Buidar</h3><span class="modo">Forma o Deformar</span><p>Doble toc en la cara que vulgues deixar oberta. Després pots ajustar la paret.</p></figcaption></figure>
+</div>
+</section>
+<section id="deformar">
+<h2>Deformar</h2>
+<p>La peça es treballa com si fora fang. Prem abans el botó «Deformar».</p>
+<div class="gestos">
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/estirar-fuera-fija.webp"><img src="img/va/estirar-fuera.webp" width="585" height="555" loading="lazy" alt="Animació: Estirar cap a fora"></picture><figcaption><h3>Estirar cap a fora</h3><span class="modo">Deformar</span><p>Toca la peça i arrossega eixe punt. «Zona» diu quanta superfície es mou amb ell.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/estirar-dentro-fija.webp"><img src="img/va/estirar-dentro.webp" width="585" height="555" loading="lazy" alt="Animació: Afonar"></picture><figcaption><h3>Afonar</h3><span class="modo">Deformar</span><p>Toca la peça i arrossega cap a dins.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/simetria-fija.webp"><img src="img/va/simetria.webp" width="585" height="555" loading="lazy" alt="Animació: Simetria"></picture><figcaption><h3>Simetria</h3><span class="modo">Deformar</span><p>Amb «Simetria» encesa, cada estirada es repetix en el costat oposat.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/alisar-fija.webp"><img src="img/va/alisar.webp" width="585" height="555" loading="lazy" alt="Animació: Allisar"></picture><figcaption><h3>Allisar</h3><span class="modo">Deformar</span><p>Ziga-zaga sobre la zona que vulgues suavitzar.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/doblar-fija.webp"><img src="img/va/doblar.webp" width="585" height="555" loading="lazy" alt="Animació: Doblegar"></picture><figcaption><h3>Doblegar</h3><span class="modo">Deformar</span><p>Un arc fora de la peça. Com més corb, més es doblega.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/retorcer-fija.webp"><img src="img/va/retorcer.webp" width="585" height="555" loading="lazy" alt="Animació: Retòrcer"></picture><figcaption><h3>Retòrcer</h3><span class="modo">Deformar</span><p>Una espiral de més d’una volta. Més voltes, més torsió.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/biselar-fija.webp"><img src="img/va/biselar.webp" width="585" height="555" loading="lazy" alt="Animació: Bisellar"></picture><figcaption><h3>Bisellar</h3><span class="modo">Deformar</span><p>Una V amb la punta en un cantell.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/redondear-fija.webp"><img src="img/va/redondear.webp" width="585" height="555" loading="lazy" alt="Animació: Arredonir"></picture><figcaption><h3>Arredonir</h3><span class="modo">Deformar</span><p>Una U amb el fons en un cantell.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/anadir-figura-fija.webp"><img src="img/va/anadir-figura.webp" width="585" height="858" loading="lazy" alt="Animació: Afegir una figura"></picture><figcaption><h3>Afegir una figura</h3><span class="modo">Deformar</span><p>Prem «Afegir figura», toca una cara, dibuixa i tria «Sumar» o «Restar». Si toques fora de la peça, dibuixes en el seu pla central: així es fa una ansa.</p></figcaption></figure>
+</div>
+</section>
+<section id="ejes">
+<h2>Eixos: quin costat queda dalt</h2>
+<p>Prem «Eixos» abans d’exportar. La fletxa Z marca el costat que eixirà cap amunt en l’STL i l’OBJ. La forma de la peça no canvia.</p>
+<div class="gestos">
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/ejes-apoyar-fija.webp"><img src="img/va/ejes-apoyar.webp" width="585" height="555" loading="lazy" alt="Animació: Recolzar en una cara"></picture><figcaption><h3>Recolzar en una cara</h3><span class="modo">Eixos</span><p>Toca una cara i passa a ser la base.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/ejes-volcar-fija.webp"><img src="img/va/ejes-volcar.webp" width="585" height="555" loading="lazy" alt="Animació: Bolcar"></picture><figcaption><h3>Bolcar</h3><span class="modo">Eixos</span><p>Arrossega cap avall per a bolcar-la cap a tu, o cap amunt per a bolcar-la cap arrere.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/ejes-girar-fija.webp"><img src="img/va/ejes-girar.webp" width="585" height="555" loading="lazy" alt="Animació: Girar"></picture><figcaption><h3>Girar</h3><span class="modo">Eixos</span><p>Arrossega a la dreta o a l’esquerra per a girar-la sobre la seua base.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/ejes-rodar-fija.webp"><img src="img/va/ejes-rodar.webp" width="585" height="555" loading="lazy" alt="Animació: Rodar"></picture><figcaption><h3>Rodar</h3><span class="modo">Eixos</span><p>Un cercle la tomba cap al costat en què gires el dit.</p></figcaption></figure>
+</div>
+</section>
+<section id="vista">
+<h2>Moure la vista</h2>
+<p>Només canvia com veus la peça. En el PC: botó dret per a girar, Majúscules i botó dret per a desplaçar, roda per a ampliar.</p>
+<div class="gestos">
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/vista-girar-fija.webp"><img src="img/va/vista-girar.webp" width="585" height="555" loading="lazy" alt="Animació: Girar la vista"></picture><figcaption><h3>Girar la vista</h3><p>Dos dits en la mateixa direcció.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/vista-ampliar-fija.webp"><img src="img/va/vista-ampliar.webp" width="585" height="555" loading="lazy" alt="Animació: Ampliar i allunyar"></picture><figcaption><h3>Ampliar i allunyar</h3><p>Separa dos dits per a acostar-te i ajunta’ls per a allunyar-te.</p></figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/va/vista-desplazar-fija.webp"><img src="img/va/vista-desplazar.webp" width="585" height="555" loading="lazy" alt="Animació: Desplaçar"></picture><figcaption><h3>Desplaçar</h3><p>Tres dits alhora.</p></figcaption></figure>
+</div>
+</section>
+<section id="mas">
+<h2>Mesures, esborrar i guardar</h2>
+<ul>
+<li>Després de cada gest pots escriure la mesura exacta en els camps de baix.</li>
+<li>Els botons de gestos de l’aplicació fan una demostració sobre la teua peça i la deixen com estava.</li>
+<li>La paperera ho esborra tot i deixa el llenç en blanc. Amb desfer ho recuperes mentres no tanques la pàgina.</li>
+<li>«Guardar» conserva el projecte en el teu aparell o en un arxiu .3ddit, i exporta la peça a STL o OBJ en mil·límetres.</li>
+<li>El botó ES · VA, al costat del nom del programa, canvia l’idioma.</li>
+</ul>
+</section>
+</main>
+<footer>Per Eloi A.A. · <a href="../index-va.html">Pàgina de 3Ddit</a> · <a href="https://eloiaa-hub.github.io/">Eloiaasoft, tots els programes</a></footer>
+</body>
+</html>

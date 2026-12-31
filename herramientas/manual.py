@@ -1,8 +1,8 @@
-# Convierte los fotogramas de manual.src.js en animaciones WebP: python3 herramientas/manual.py carpeta
+# Convierte los fotogramas de manual.src.js en animaciones WebP: python3 herramientas/manual.py carpeta [va]
 import sys, pathlib
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
-sal = pathlib.Path(__file__).parent.parent / 'manual' / 'img'
+sal = pathlib.Path(__file__).parent.parent / 'manual' / 'img' / ('va' if sys.argv[2:] == ['va'] else '')
 def una(d):
     f = [Image.open(x).convert('RGB') for x in sorted(d.glob('*.png'))]
     dur = [70] * len(f); dur[0] = 600; dur[-1] = 1800

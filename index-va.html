@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ca-valencia">
+<head>
+<meta charset="utf-8">
+<title>3Ddit — Modelatge 3D amb gestos</title>
+<meta name="description" content="Modelador 3D per gestos per a mòbil, tauleta i PC. Dibuixa amb el dit i convertix-ho en una peça per a imprimir. Sense instal·lar res.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="alternate" hreflang="es" href="https://eloiaa-hub.github.io/3Ddit/">
+<link rel="alternate" hreflang="ca" href="https://eloiaa-hub.github.io/3Ddit/index-va.html">
+<link rel="stylesheet" href="css/pagina.css?v=4">
+</head>
+<body>
+<header>
+  <div class="envoltura">
+    <div class="alto"><a class="volver" href="https://eloiaa-hub.github.io/">← Eloiaasoft · tots els programes</a><nav class="idiomas" aria-label="Idioma"><a href="index.html" lang="es" title="Español" onclick="try{localStorage.setItem('d3dit.idioma','es')}catch(e){}">ES</a><a href="index-va.html" lang="ca-valencia" title="Valencià" aria-current=page onclick="try{localStorage.setItem('d3dit.idioma','va')}catch(e){}">VA</a></nav></div>
+    <div class="firma">Per Eloi A.A. · Modelatge 3D</div>
+    <h1>Dibuixa i dona-li volum<br>amb <span>gestos dels dits</span></h1>
+    <p class="entrada">3Ddit convertix un dibuix pla en una peça en 3D. Traces una línia i agafa fons, fas un cercle i gira, toques la peça i l’estires com si fora fang. Està pensat per al mòbil i la tauleta, i també funciona en el PC.</p>
+    <div class="etiquetas"><span>Mòbil, tauleta i PC</span><span>Sense instal·lar res</span><span>Sense internet</span><span>SVG · DXF · imatges</span><span>STL · OBJ</span><span>Castellà i valencià</span></div>
+  </div>
+</header>
+
+<main class="envoltura">
+  <div class="programas">
+    <article class="prog">
+      <figure><img src="img/portada-va.webp" width="1800" height="1013" alt="3Ddit estirant la vora d’una peça cap a fora"></figure>
+      <div class="cuerpo">
+        <h2>3Ddit</h2>
+        <p>Un modelador 3D sense menús complicats: cada operació és un gest.</p>
+        <ul>
+          <li>Dibuix amb el dit: línies, arcs, cercles, rectangles, polígons i mà alçada</li>
+          <li>També obri dibuixos SVG, DXF i imatges en blanc i negre</li>
+          <li>Extrusió amb un traç, i revolució amb dos tocs i un cercle</li>
+          <li>Mode fang: toca la peça i estira o afona eixe punt, amb simetria si vols</li>
+          <li>Tallar, buidar, allisar, doblegar, retòrcer, bisellar i arredonir, cadascun amb el seu gest</li>
+          <li>Figures que se sumen o es resten sobre qualsevol cara</li>
+          <li>Mesures exactes en mil·límetres després de cada gest</li>
+          <li>Tries quin costat queda dalt abans d’exportar</li>
+          <li>Projectes guardats per a continuar un altre dia</li>
+          <li>Cada botó ensenya el seu gest sobre la teua peça, sense canviar-la</li>
+        </ul>
+        <div class="botones">
+          <a class="bt prim" href="3Ddit.html?idioma=va">Obrir el programa</a>
+          <a class="bt" href="manual/index-va.html">Manual animat</a>
+        </div>
+      </div>
+    </article>
+    <div class="galeria">
+      <img src="img/taza.webp" width="720" height="540" alt="Tassa buidada amb la seua ansa">
+      <img src="img/copa.webp" width="720" height="540" alt="Copa feta per revolució">
+      <img src="img/columna.webp" width="720" height="540" alt="Columna retorçuda">
+      <img src="img/placa.webp" width="720" height="540" alt="Placa amb forats i cantell arredonit">
+      <img src="img/jarron.webp" width="720" height="540" alt="Forma deformada com el fang">
+      <img src="img/arco.webp" width="720" height="540" alt="Barra doblegada en arc">
+    </div>
+  </div>
+
+  <section class="flujo">
+    <h2 class="titulo">Del dibuix a la peça</h2>
+    <div class="pasos">
+      <div class="paso"><b>Dibuixa</b><p>Traça la figura amb el dit o obri un dibuix que ja tingues.</p><small>Dibuixar · Obrir</small></div>
+      <div class="paso"><b>Dona-li volum</b><p>Una línia cap a fora li dona fons. Dos tocs i un cercle la fan girar.</p><small>Extrusió · Revolució</small></div>
+      <div class="paso"><b>Treballa-la</b><p>Estira, talla, buida, doblega o arredonix, i afig altres figures.</p><small>Forma · Deformar</small></div>
+      <div class="paso"><b>Trau-la</b><p>Tria quin costat queda dalt i exporta la peça per a imprimir-la.</p><small>Eixos · STL · OBJ</small></div>
+    </div>
+  </section>
+
+  <div class="descarga">
+    <div>
+      <h2 class="titulo">Per a usar-lo sense internet</h2>
+      <p>Descarrega la carpeta completa, descomprimix-la i obri <b>index-va.html</b> o directament <b>3Ddit.html</b>. Copia sempre la carpeta sencera: el programa necessita <code>css</code>, <code>js</code> i <code>lib</code>.</p>
+    </div>
+    <a class="bt prim" href="https://github.com/eloiaa-hub/3Ddit/archive/refs/heads/main.zip">Descarregar (ZIP)</a>
+  </div>
+</main>
+
+<footer>
+  <div class="envoltura">
+    <span>Three.js: MIT · polygon-clipping: MIT · Manifold: Apache-2.0</span>
+    <span>Part d’<a href="https://eloiaa-hub.github.io/">Eloiaasoft</a> · <a href="https://github.com/eloiaa-hub/3Ddit">Codi en GitHub</a></span>
+  </div>
+</footer>
+</body>
+</html>
