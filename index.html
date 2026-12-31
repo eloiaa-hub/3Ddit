@@ -81,7 +81,7 @@ dialog .fila{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   <div id="gestos" aria-label="Gestos: toca uno para ver cómo se hace">
     <button data-g="eje"><svg viewBox="0 0 40 40"><path class="f" d="M10 9h20v22H10Z"/><path class="g" d="M20 3v34"/></svg><span>Eje de giro</span></button>
     <button data-g="circulo"><svg viewBox="0 0 40 40"><path class="f" d="M10 9h20v22H10Z"/><path class="g" d="M31 13A14 14 0 1 0 33 24"/></svg><span>Revolución</span></button>
-    <button data-g="inclinada"><svg viewBox="0 0 40 40"><path class="f" d="M6 14h20v22H6Z"/><path class="g" d="M24 16 37 4"/></svg><span>Extrusión</span></button>
+    <button data-g="inclinada"><svg viewBox="0 0 40 40"><path class="f" d="M6 14h20v22H6Z"/><path class="g" d="M24 16 37 4"/></svg><span id="tIncl">Extrusión</span></button>
     <button data-g="escala"><svg viewBox="0 0 40 40"><path class="f" d="M4 9h18v22H4Z"/><path class="g" d="M26 20h11"/></svg><span>Agrandar</span></button>
   </div>
 </footer>
@@ -92,6 +92,7 @@ dialog .fila{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   <p>Abre un dibujo <b>SVG</b>, <b>DXF</b> o una <b>imagen</b> en blanco y negro. Lo oscuro es material y lo blanco es hueco. Toca una pieza para quitarla o volver a ponerla.</p>
   <h3>Revolución</h3><p>Traza una línea vertical u horizontal que atraviese todo el dibujo: es el eje. Después haz un círculo. Cerrado da la vuelta completa. Abierto deja la pieza abierta, con el mismo ángulo que hayas trazado.</p>
   <h3>Extrusión</h3><p>Traza una línea inclinada desde el dibujo hacia fuera. Cuanto más larga, más fondo.</p>
+  <h3>Deformar</h3><p>Con el 3D ya hecho, traza una diagonal alrededor de la pieza, sin necesidad de tocarla. Tira del punto del contorno más cercano: de la pieza hacia fuera lo saca, y de fuera hacia la pieza lo hunde. En una revolución la deformación da toda la vuelta. «Zona» dice cuánta forma arrastra el último punto.</p>
   <h3>Escala</h3><p>Traza una línea horizontal o vertical fuera del dibujo. A la derecha agranda y a la izquierda reduce. Por encima o por debajo manda el sentido: hacia la derecha o hacia arriba agranda, y al contrario reduce.</p>
   <h3>Mover la vista</h3><p>Dos dedos: girar y ampliar. Tres dedos: desplazar. También puedes pulsar el botón de girar y usar un solo dedo. En el PC: botón derecho para girar, Mayús y botón derecho para desplazar, rueda para ampliar.</p>
   <h3>Medidas exactas</h3><p>Después de cada gesto puedes escribir la medida en los campos de abajo. Todo se puede deshacer.</p>
@@ -279,8 +280,32 @@ const EJ = [
 /* ================= Estado ================= */
 // dib: piezas en mm centradas en el origen. mod: receta del sólido. Todo se recalcula a partir de los dos.
 let dib = null, mod = null, hist = [], ih = 0;
-const nuevo = off => ({ op: null, fondo: 30, eje: null, ang: 360, lado: 'ambos', esc: 1, off });
-const activas = m => dib.piezas.filter((_, i) => !m.off.includes(i)).map(pz => m.esc === 1 ? pz : pz.map(r => r.map(p => [p[0] * m.esc, p[1] * m.esc])));
+const nuevo = off => ({ op: null, fondo: 30, eje: null, ang: 360, lado: 'ambos', esc: 1, off, tir: [], zona: 35 });
+/* Tirones: puntos de control. Cada uno arrastra lo que tiene alrededor, y se suaviza hasta el radio R.
+   e = 'd': en coordenadas del dibujo. e = 'r': en las del perfil de giro (radio, altura).
+   Con R >= 1,6 veces el desplazamiento la forma nunca se pliega sobre sí misma. */
+const divide = (r, paso) => r.flatMap((p, i) => { const q = r[(i + 1) % r.length], n = Math.min(80, Math.ceil(dist(p, q) / paso)); return Array.from({ length: n }, (_, j) => j ? [p[0] + (q[0] - p[0]) * j / n, p[1] + (q[1] - p[1]) * j / n] : p); });
+function tira(polis, tir, k) {
+  if (!tir.length || !polis.length) return polis;
+  const c = caja(polis), paso = Math.max(c.w, c.h) / 70;
+  return polis.map(pz => pz.map(r => {
+    let q = divide(r, paso);
+    for (const t of tir) q = q.map(p => {
+      const s = dist(p, [t.x * k, t.y * k]) / (t.R * k); if (s >= 1) return p; const w = (1 - s * s) ** 2;
+      return [p[0] + w * t.dx * k * (t.e === 'r' ? Math.min(1, p[0] / (t.rc * k)) : 1), p[1] + w * t.dy * k];
+    });
+    return limpia(q);
+  }).filter(r => r.length > 2));
+}
+const tirD = m => m.tir.filter(t => t.e === 'd'), tirR = m => m.tir.filter(t => t.e === 'r');
+let cacheP = {};
+function piezas(m) {
+  const k = m.esc + JSON.stringify(tirD(m)); if (cacheP.k === k && cacheP.d === dib) return cacheP.v;
+  // Se deforman todas juntas para que las piezas vecinas sigan encajando.
+  const v = tira(m.esc === 1 ? dib.piezas : dib.piezas.map(pz => pz.map(r => r.map(p => [p[0] * m.esc, p[1] * m.esc]))), tirD(m), m.esc); cacheP = { k, d: dib, v }; return v;
+}
+const activas = m => piezas(m).filter((_, i) => !m.off.includes(i));
+const perfilDe = m => tira(perfil(activas(m), m.eje, m.esc, m.lado, JSON.stringify([m.off, tirD(m)])), tirR(m), m.esc);
 function guarda() { try { localStorage.setItem('d3dit', JSON.stringify({ dib, mod })); } catch { } }
 function fija(m) { mod = m; hist.length = ih + 1; hist.push(m); ih++; if (hist.length > 80) { hist.shift(); ih--; } guarda(); pinta(); }
 function carga(nombre, { mat, claras }) {
@@ -326,8 +351,8 @@ function extrusion(polis, z) {
 }
 // Perfil de giro: coordenadas (radio, altura). Lo que cruza el eje se parte y se suma por los dos lados.
 let cachePerfil = {};
-function perfil(polis, eje, esc, lado) {
-  const k = JSON.stringify([eje, esc, lado, polis.length, polis[0]?.[0][0], polis.at(-1)?.[0][0]]); if (cachePerfil.k === k && cachePerfil.d === dib) return cachePerfil.v;
+function perfil(polis, eje, esc, lado, id) {
+  const k = JSON.stringify([eje, esc, lado, id]); if (cachePerfil.k === k && cachePerfil.d === dib) return cachePerfil.v;
   const c = eje.c * esc, G = 1e5, lados = s => clip.intersection(polis.map(pz => pz.map(r => red(r.map(p => eje.t === 'v' ? [s * (p[0] - c), p[1]] : [s * (p[1] - c), p[0]])))), [[[0, -G], [G, -G], [G, G], [0, G]]]);
   let A = lado !== 'men' ? lados(1) : [], B = lado !== 'mas' ? lados(-1) : [], v;
   try { v = A.length && B.length ? clip.union(A, B) : A.length ? A : B; } catch { const t = m => m.reduce((s, p) => s + Math.abs(area(p[0])), 0); v = t(A) > t(B) ? A : B; }
@@ -354,7 +379,7 @@ function revolucion(per, eje, esc, grados, pasos) {
 function solido(m, pasos = 120) {
   const pol = activas(m); if (!pol.length) return null;
   if (m.op === 'ext') return extrusion(pol, m.fondo);
-  if (m.op === 'rev') return revolucion(perfil(pol, m.eje, m.esc, m.lado), m.eje, m.esc, m.ang, pasos);
+  if (m.op === 'rev') return revolucion(perfilDe(m), m.eje, m.esc, m.ang, pasos);
   return null;
 }
 
@@ -378,7 +403,7 @@ function dibuja(m, pasos) {
   const pol = activas(m), s = solido(m, pasos); ultimo = s;
   if (s) grupo.add(new T.Mesh(geo(s.P, s.N), M.sol), new T.LineSegments(geo(s.L), M.arista));
   else { const p = []; for (const pz of pol) tapa(pz, (a, b, c) => p.push(...a, 0, ...b, 0, ...c, 0)); if (p.length) grupo.add(new T.Mesh(geo(p), M.plano)); }
-  if (!s) { const l = []; for (const i of m.off) for (const r of dib.piezas[i]) r.forEach((p, j) => { const q = r[(j + 1) % r.length]; l.push(p[0] * m.esc, p[1] * m.esc, 0, q[0] * m.esc, q[1] * m.esc, 0); }); if (l.length) grupo.add(new T.LineSegments(geo(l), M.off)); }
+  if (!s) { const l = []; for (const i of m.off) for (const r of piezas(m)[i]) r.forEach((p, j) => l.push(...p, 0, ...r[(j + 1) % r.length], 0)); if (l.length) grupo.add(new T.LineSegments(geo(l), M.off)); }
   if (m.eje && m.op !== 'ext') { const c = caja(pol.length ? pol : dib.piezas), k = m.eje.c * m.esc, e = .14 * Math.max(c.w, c.h); const o = new T.LineSegments(geo(m.eje.t === 'v' ? [k, c.y0 - e, 0, k, c.y1 + e, 0] : [c.x0 - e, k, 0, c.x1 + e, k, 0]), M.eje); o.renderOrder = 5; grupo.add(o); }
   rejilla.visible = !s; rejillaDe(caja(pol.length ? pol : dib.piezas));
   $('medidas').textContent = pol.length ? texto(m, pol) : 'Todas las piezas están quitadas';
@@ -432,7 +457,7 @@ function lee(p, B, base, fin) {
   if (largo < 26 || !fin && largo < 40) return null;
   if (L < 20 || sep / L > .13 || largo / L > 1.4) { if (!base.eje) return { k: 'sinEje' }; const c = arcoDe(p); return c && c.r > 12 ? { k: 'giro', ...c } : null; }
   const inc = Math.atan2(Math.abs(dy), Math.abs(dx)) / RAD;
-  if (inc > 17 && inc < 73) return base.eje && base.op !== 'ext' && !fin ? null : { k: 'ext', L, dx, dy };
+  if (inc > 17 && inc < 73) return base.op ? { k: 'tira', L, a, b } : base.eje && !fin ? null : { k: 'ext', L, dx, dy };
   const h = inc <= 17, i = h ? 0 : 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b0 = h ? B.x0 : B.y0, b1 = h ? B.x1 : B.y1, c0 = h ? B.y0 : B.x0, c1 = h ? B.y1 : B.x1;
   const alineada = m[1 - i] > c0 && m[1 - i] < c1, u0 = Math.min(a[i], b[i]), u1 = Math.max(a[i], b[i]), cruza = Math.max(0, Math.min(u1, b1) - Math.max(u0, b0)) / (b1 - b0);
   if (alineada && cruza > .8) return { k: 'eje', t: h ? 'h' : 'v', m };
@@ -446,33 +471,60 @@ function aplica(g, t) {
   if (g.k === 'eje') {
     const q = alPlano2(t, g.m); if (!q) return null; const c = caja(activas(m)), i = g.t === 'v' ? 0 : 1; let v = q[i]; const med = i ? (c.y0 + c.y1) / 2 : (c.x0 + c.x1) / 2, tam = i ? c.h : c.w;
     const lo = i ? c.y0 : c.x0; for (const x of [med, lo, lo + tam]) if (Math.abs(v - x) < tam * .035) v = x; // imán al centro y a los bordes
-    return { ...m, op: null, eje: { t: g.t, c: v / m.esc }, ang: 360, lado: 'ambos' };
+    return { ...m, op: null, eje: { t: g.t, c: v / m.esc }, ang: 360, lado: 'ambos', tir: tirD(m) };
   }
   if (g.k === 'giro') return { ...m, op: 'rev', ang: g.ang };
-  if (g.k === 'ext') { const z = t.zPx, s = t.plano ? (g.dy > 0 ? 1 : -1) : Math.sign(z[0] * g.dx + z[1] * g.dy) || 1; return { ...m, op: 'ext', eje: null, fondo: s * Math.max(1, Math.round(g.L / t.ppm)) }; }
+  if (g.k === 'tira') return tiron(g, t);
+  if (g.k === 'ext') { const z = t.zPx, s = t.plano ? (g.dy > 0 ? 1 : -1) : Math.sign(z[0] * g.dx + z[1] * g.dy) || 1; return { ...m, op: 'ext', eje: null, tir: tirD(m), fondo: s * Math.max(1, Math.round(g.L / t.ppm)) }; }
   if (g.k === 'esc') { const f = 1 + g.L / Math.min(t.B.w, t.B.h) * .8, e = g.s > 0 ? m.esc * f : m.esc / f; return { ...m, esc: lim(Math.max(1, Math.round(e * 100)) / 100, .02, 50) }; }
   return null;
 }
+// Contorno del sólido tal como se ve, con la coordenada del perfil que corresponde a cada punto.
+function contornos(m) {
+  const sal = [], e = m.esc, D = .01 * C.d, V = (o, a, k, b, l) => o.map((v, i) => v + a[i] * k + b[i] * l);
+  const mete = (rs, o, ex, ey) => { const c = caja(rs), paso = Math.max(c.w, c.h) / 70; for (const pz of rs) sal.push(divide(pz[0], paso).map(q => { const P = V(o, ex, q[0], ey, q[1]), s = px(P), u = px(V(P, ex, D, ey, 0)), v = px(V(P, ex, 0, ey, D)); return { s, q: [q[0] / e, q[1] / e], J: [(u[0] - s[0]) / D, (v[0] - s[0]) / D, (u[1] - s[1]) / D, (v[1] - s[1]) / D] }; })); };
+  if (m.op === 'ext') { const r = activas(m); for (const z of [0, m.fondo]) mete(r, [0, 0, z], [1, 0, 0], [0, 1, 0]); }
+  else {
+    const v = m.eje.t === 'v', c = m.eje.c * e, ax = v ? [0, 1, 0] : [1, 0, 0], d = new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 2), ra = new T.Vector3(...ax).cross(d);
+    if (ra.length() < .1) ra.setFromMatrixColumn(cam.matrixWorld, 1).setX(0); ra.normalize(); const r = perfilDe(m);
+    for (const s of [1, -1]) mete(r, v ? [c, 0, 0] : [0, c, 0], [ra.x * s, ra.y * s, ra.z * s], ax);
+  }
+  return sal;
+}
+// Un trazo diagonal sobre el sólido tira del punto del contorno que tiene más cerca.
+function tiron(g, t) {
+  const m = t.base, pol = t.cont.map(c => c.map(x => x.s)), cerca = p => { let d = 1e9, x = null; for (const c of t.cont) for (const y of c) { const e = dist(p, y.s); if (e < d) { d = e; x = y; } } return { x, d: pol.some(r => dentro(p, r)) ? -d : d }; };
+  let mejor = null; for (let i = 0; i <= 12; i++) { const c = cerca([g.a[0] + (g.b[0] - g.a[0]) * i / 12, g.a[1] + (g.b[1] - g.a[1]) * i / 12]); if (c.x && (!mejor || Math.abs(c.d) < Math.abs(mejor.d))) mejor = c; }
+  if (!mejor) return null;
+  const da = cerca(g.a).d, db = cerca(g.b).d, cc = [(t.B.x0 + t.B.x1) / 2, (t.B.y0 + t.B.y1) / 2]; g.fuera = Math.abs(db - da) > g.L * .15 ? db > da : dist(g.b, cc) > dist(g.a, cc);
+  // Del desplazamiento en pantalla al del perfil (mínimos cuadrados amortiguados: estable en vistas de canto).
+  const [a, b, c, d] = mejor.x.J, sx = g.b[0] - g.a[0], sy = g.b[1] - g.a[1], la = (.15 * t.ppm) ** 2, A = a * a + b * b + la, B = a * c + b * d, E = c * c + d * d + la, det = A * E - B * B, u = (E * sx - B * sy) / det, v = (A * sy - B * sx) / det;
+  let dx = (a * u + c * v) / m.esc, dy = (b * u + d * v) / m.esc; const cj = caja(activas(m)), tam = Math.max(cj.w, cj.h) / m.esc, mx = tam * .6, l = Math.hypot(dx, dy); if (l > mx) { dx *= mx / l; dy *= mx / l; }
+  const n = { e: m.op === 'ext' ? 'd' : 'r', x: mejor.x.q[0], y: mejor.x.q[1], dx, dy }; n.R = Math.max(tam * m.zona / 100, 1.6 * Math.hypot(dx, dy));
+  if (n.e === 'r') { n.rc = Math.max(n.x, n.R * .25); n.dx = Math.max(n.dx, -.9 / (1.54 / n.R + 1 / n.rc)); }
+  g.mm = Math.hypot(n.dx, n.dy) * m.esc; const J = mejor.x.J, k = m.esc; t.punto = [mejor.x.s, [mejor.x.s[0] + (J[0] * n.dx + J[1] * n.dy) * k, mejor.x.s[1] + (J[2] * n.dx + J[3] * n.dy) * k]];
+  return { ...m, tir: [...m.tir, n] };
+}
 const alPlano2 = (t, p) => { const c = { ...C }; Object.assign(C, t.cam); coloca(); const r = alPlano(p); Object.assign(C, c); coloca(); return r; };
-const dice = (g, m) => ({ eje: `Eje ${g.t === 'v' ? 'vertical' : 'horizontal'}`, giro: g.cerrado ? 'Revolución completa' : `Revolución ${g.ang}°`, ext: m && `Extrusión ${fmt(Math.abs(m.fondo))} mm`, esc: m && `${g.s > 0 ? 'Agranda' : 'Reduce'} a ${Math.round(m.esc * 100)} %`, casi: 'Eje: atraviesa todo el dibujo', sinEje: 'Primero traza el eje' })[g.k];
+const dice = (g, m) => ({ eje: `Eje ${g.t === 'v' ? 'vertical' : 'horizontal'}`, giro: g.cerrado ? 'Revolución completa' : `Revolución ${g.ang}°`, ext: m && `Extrusión ${fmt(Math.abs(m.fondo))} mm`, esc: m && `${g.s > 0 ? 'Agranda' : 'Reduce'} a ${Math.round(m.esc * 100)} %`, tira: `Punto hacia ${g.fuera ? 'fuera' : 'dentro'} ${fmt(g.mm || 0)} mm`, casi: 'Eje: atraviesa todo el dibujo', sinEje: 'Primero traza el eje' })[g.k];
 function empieza(p) {
   if (!activas(mod).length) { di('Todas las piezas están quitadas. Toca una para ponerla.'); return; }
   if (meta) { Object.assign(C, meta); meta = null; } coloca(); const o = px([C.x, C.y, C.z]), z = px([C.x, C.y, C.z + C.d * .02]);
-  tr = { p: [p], base: mod, B: cajaPx(mod), cam: { ...C }, ppm: pxmm(), plano: esFrente(), zPx: [z[0] - o[0], z[1] - o[1]], k: null };
+  tr = { p: [p], base: mod, B: cajaPx(mod), cam: { ...C }, ppm: pxmm(), plano: esFrente(), zPx: [z[0] - o[0], z[1] - o[1]], k: null, cont: mod.op ? contornos(mod) : null };
 }
 function sigue(p) {
   if (!tr || dist(p, tr.p.at(-1)) < 2.5) return; tr.p.push(p); lapiz();
   if (!tr.pend) { tr.pend = true; const t = tr; requestAnimationFrame(() => { t.pend = false; if (tr === t) vivo(); }); }
 }
 function vivo() {
-  const g = lee(tr.p, tr.B, tr.base, false), m = g && aplica(g, tr), k = g?.k || null;
+  tr.punto = null; const g = lee(tr.p, tr.B, tr.base, false), m = g && aplica(g, tr), k = g?.k || null; lapiz();
   if (g) di(dice(g, m), true); else di('…', true);
   const ver = m && k !== 'eje' ? m : tr.base; if (ver !== tr.ver) { dibuja(ver, 40); tr.ver = ver; }
   if (k !== tr.k) {
     tr.k = k;
     if (k === 'ext' && tr.plano) { const s = g.dx * g.dy < 0 ? 1 : -1, c = caja(activas(tr.base)); ve({ x: 0, y: 0, z: 0, d: tr.cam.d * 1.25, th: .5 * s, ph: .36, ...(c && { x: (c.x0 + c.x1) / 2, y: (c.y0 + c.y1) / 2 }) }); tr.s = s; }
     else if (k === 'giro' && tr.plano) ve({ ...tr.cam, d: tr.cam.d * 1.5, th: .5, ph: .36 });
-    else if (tr.plano) ve({ ...tr.cam });
+    else if (tr.plano && k !== 'tira') ve({ ...tr.cam });
   }
 }
 function suelta() {
@@ -481,17 +533,18 @@ function suelta() {
   if (!m) { dibuja(mod); if (t.plano) ve({ ...t.cam }); di(g?.k === 'casi' ? 'Para el eje, la línea tiene que atravesar todo el dibujo.' : g?.k === 'sinEje' ? 'Antes del círculo, traza el eje: una línea que atraviese el dibujo.' : 'No he entendido el gesto. Prueba otra vez.'); return; }
   fija(m);
   if (g.k === 'eje') { frente(); di('Eje puesto. Ahora haz un círculo: cerrado, vuelta completa.'); }
-  else { di(dice(g, m)); if (g.k === 'esc') { const b = cajaEn(m); if (b.w > W * .8 || b.h > H * .8 || Math.max(b.w / W, b.h / H) < .3) { m.op ? ve(encuadre(false)) : ve(encuadre(true)); } else if (t.plano) ve({ ...t.cam }); } else if (t.plano) tresD(t.s || 1); else ve(encuadre(false)); }
+  else { di(dice(g, m) + (g.k === 'ext' || g.k === 'giro' ? '. Traza en diagonal para deformar.' : '')); if (g.k === 'esc' || g.k === 'tira') { const b = cajaEn(m); if (b.w > W * .8 || b.h > H * .8 || Math.max(b.w / W, b.h / H) < .3) { ve(encuadre(!m.op || esFrente())); } else if (t.plano) ve({ ...t.cam }); } else if (t.plano) tresD(t.s || 1); else ve(encuadre(false)); }
 }
 const cajaEn = m => { coloca(); return cajaPx(m); };
 function toca(p) {
-  if (mod.op || !p) return; coloca(); const q = alPlano(p); if (!q) return; const e = mod.esc, i = dib.piezas.findIndex(pz => enPieza([q[0] / e, q[1] / e], pz)); if (i < 0) return;
+  if (mod.op || !p) return; coloca(); const q = alPlano(p); if (!q) return; const i = piezas(mod).findIndex(pz => enPieza(q, pz)); if (i < 0) return;
   const off = mod.off.includes(i) ? mod.off.filter(x => x !== i) : [...mod.off, i]; fija({ ...mod, off }); di(off.includes(i) ? 'Pieza quitada. Tócala otra vez para ponerla.' : 'Pieza puesta.');
 }
 const ctx = $('trazo').getContext('2d');
 function lapiz() {
   ctx.clearRect(0, 0, W, H); if (!tr) return; ctx.strokeStyle = cGesto; ctx.lineWidth = 5; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); tr.p.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.stroke();
   for (const q of [tr.p[0], tr.p.at(-1)]) { ctx.beginPath(); ctx.arc(...q, 6, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke(); }
+  if (tr.punto) { const [a, b] = tr.punto; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = cGesto; ctx.beginPath(); ctx.arc(...b, 8, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.stroke(); }
 }
 function cancela() { if (!tr) return; const t = tr; tr = null; lapiz(); dibuja(mod); if (t.plano) ve({ ...t.cam }, true); di(''); }
 
@@ -524,7 +577,7 @@ zona.addEventListener('wheel', e => { e.preventDefault(); if (!tr) amplia(Math.e
 async function muestra(g) {
   if (demo || tr || !activas(mod).length) return;
   if (g === 'circulo' && !mod.eje) { di('Antes del círculo hace falta el eje. Toca «Eje de giro» o trázalo.'); return; }
-  if (g !== 'circulo' && !esFrente()) frente(true); if (meta) { Object.assign(C, meta); meta = null; } coloca(); demo = 1; const B = cajaPx(mod), cx = (B.x0 + B.x1) / 2, cy = (B.y0 + B.y1) / 2, l = (x0, y0, x1, y1) => t => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t], R = Math.min(W, H) * .3;
+  if (g !== 'circulo' && !(g === 'inclinada' && mod.op) && !esFrente()) frente(true); if (meta) { Object.assign(C, meta); meta = null; } coloca(); demo = 1; const B = cajaPx(mod), cx = (B.x0 + B.x1) / 2, cy = (B.y0 + B.y1) / 2, l = (x0, y0, x1, y1) => t => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t], R = Math.min(W, H) * .3;
   const f = { eje: l(cx, Math.max(6, B.y0 - 34), cx, Math.min(H - 6, B.y1 + 34)), circulo: t => [W / 2 + R * Math.sin(t * 6.283), H / 2 - R * Math.cos(t * 6.283)], inclinada: l(B.x1 - B.w * .2, B.y0 + B.h * .16, Math.min(W - 10, B.x1 + B.w * .22), Math.max(10, B.y0 - B.h * .16)), escala: l(B.x1 + 10, cy, Math.max(B.x1 + 44, Math.min(W - 8, B.x1 + B.w * .4)), cy) }[g];
   empieza(f(0)); const t0 = performance.now(), T0 = g === 'circulo' ? 1300 : 800;
   await new Promise(ok => { const paso = t => { if (!tr) return ok(); const u = lim((t - t0) / T0, 0, 1); sigue(f(u)); u < 1 ? requestAnimationFrame(paso) : setTimeout(ok, 120); }; requestAnimationFrame(paso); });
@@ -541,6 +594,7 @@ function campo(id, et, val, un1, paso, min, max, f) {
 }
 function pinta() {
   dibuja(mod); $('deshacer').disabled = ih < 1; $('rehacer').disabled = ih >= hist.length - 1; $('exportar').disabled = !ultimo;
+  $('tIncl').textContent = mod.op ? 'Deformar' : 'Extrusión';
   let lado = null; const o = $('ajustes'), foco = document.activeElement?.id, r1 = v => Math.round(v * 100) / 100; o.textContent = '';
   if (mod.op === 'ext') o.append(campo('cFondo', 'Fondo', Math.abs(mod.fondo), 'mm', 1, .1, 5000, v => { fija({ ...mod, fondo: r1(v) * Math.sign(mod.fondo) }); ve(encuadre(false)); }));
   if (mod.eje) {
@@ -549,7 +603,9 @@ function pinta() {
     s.innerHTML = `<option value="ambos">Giran los dos lados</option><option value="men">Solo ${v ? 'el izquierdo' : 'el de abajo'}</option><option value="mas">Solo ${v ? 'el derecho' : 'el de arriba'}</option>`; s.value = mod.lado; s.onchange = () => { fija({ ...mod, lado: s.value }); if (mod.op && !ultimo?.P.length) di('En ese lado del eje no hay dibujo.'); }; lado = s;
   }
   if (mod.op || mod.esc !== 1) o.append(campo('cEsc', 'Escala', Math.round(mod.esc * 1000) / 10, '%', 5, 2, 5000, v => { fija({ ...mod, esc: v / 100 }); ve(encuadre(esFrente())); }));
+  if (mod.op && mod.tir.length) o.append(campo('cZona', 'Zona', mod.zona, '%', 5, 5, 150, v => { const c = caja(activas(mod)), t = mod.tir.at(-1), R = Math.max(Math.max(c.w, c.h) / mod.esc * v / 100, 1.6 * Math.hypot(t.dx, t.dy)); fija({ ...mod, zona: r1(v), tir: [...mod.tir.slice(0, -1), { ...t, R }] }); }));
   if (lado) o.append(lado);
+  if (mod.op) { const b = document.createElement('button'); b.id = 'cDib'; b.textContent = 'Volver al dibujo'; b.onclick = () => { fija({ ...mod, op: null, eje: null, tir: tirD(mod) }); frente(); di('Dibujo listo para otro gesto.'); }; o.append(b); }
   if (foco && foco.startsWith('c')) $(foco)?.focus({ preventScroll: true });
 }
 const salto = d => { if (tr || !hist[ih + d]) return; ih += d; mod = hist[ih]; guarda(); pinta(); mod.op ? (esFrente() ? tresD() : ve(encuadre(false))) : frente(); di(''); };
@@ -590,7 +646,7 @@ new MutationObserver(tema).observe(document.documentElement, { attributes: true,
 
 tema(); { const z = $('lienzo'); W = z.clientWidth || 1; H = z.clientHeight || 1; cam.aspect = W / H; }
 let previo = null; try { previo = JSON.parse(localStorage.getItem('d3dit')); } catch { }
-try { if (!previo?.dib?.piezas?.length || !previo.mod?.off) throw 0; dib = previo.dib; mod = previo.mod; hist = [mod]; pinta(); mod.op ? (frente(true), tresD()) : frente(true); di('Sigues con lo último que hiciste.'); }
+try { if (!previo?.dib?.piezas?.length || !previo.mod?.off) throw 0; dib = previo.dib; mod = { ...nuevo([]), ...previo.mod }; hist = [mod]; pinta(); mod.op ? (frente(true), tresD()) : frente(true); di('Sigues con lo último que hiciste.'); }
 catch { carga(EJ[0].n, deSVG(EJ[0].s)); }
 ro.observe($('lienzo')); requestAnimationFrame(bucle);
 window.d3dit = { get mod() { return mod; }, get malla() { return ultimo; }, get dib() { return dib; }, get camara() { return { ...C, meta }; }, cajaPx: () => { coloca(); return cajaPx(mod); }, aSTL };
