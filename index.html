@@ -55,13 +55,14 @@ dialog .fila{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #soltar{position:absolute;inset:10px;border:3px dashed var(--acento);border-radius:14px;display:none;place-items:center;font-size:20px;font-weight:700;pointer-events:none}
 .arrastra #soltar{display:grid}
 @media(max-width:700px){header button b{display:none}header button{padding:0 10px}#gestos button{flex-direction:column;gap:1px;text-align:center;font-size:13px}#gestos svg{width:32px;height:32px}header{padding:6px 8px;gap:5px}#ajustes{gap:7px 8px}.num{gap:5px;font-size:13px}.num button{width:32px}.num input{width:44px}footer{padding:7px 8px 8px}}
-@media(max-width:420px){header{gap:3px;padding:6px}header button{padding:0 7px}h1{font-size:16px}.pluma #ajustes button{padding:0 9px;font-size:14px}}
+@media(max-width:420px){header{gap:3px;padding:6px}header button{padding:0 5px}h1{font-size:15px}.pluma #ajustes button{padding:0 9px;font-size:14px}}
 @media(max-height:480px){#gestos svg{width:26px;height:26px}#gestos button{min-height:44px;flex-direction:row}footer{flex-direction:row;align-items:center;gap:12px}header{padding:3px 8px}#vista{flex-direction:row}}
 </style>
 </head>
 <body>
 <header>
   <h1>3Ddit</h1>
+  <button id="nuevo" title="Nuevo: lienzo en blanco" aria-label="Nuevo: lienzo en blanco"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6ZM12.500 11v6M9.500 14h6"/></svg><b>Nuevo</b></button>
   <button id="abrir" title="Abrir un dibujo" aria-label="Abrir un dibujo"><svg class="i" viewBox="0 0 24 24"><path d="M3 19V5h6l2 3h10v11Z"/></svg><b>Abrir</b></button>
   <button id="dibujar" title="Dibujar" aria-label="Dibujar"><svg class="i" viewBox="0 0 24 24"><path d="m4 20 1-4.500L16.500 4 20 7.500 8.500 19ZM14 6.500l3.500 3.500"/></svg><b>Dibujar</b></button>
   <button id="ejemplos" title="Ejemplos y proyectos" aria-label="Ejemplos y proyectos"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h7v7H4ZM13 13h7v7h-7ZM17 3l4 7h-8ZM7.500 13.500a3.500 3.500 0 1 0 .01 0"/></svg><b>Ejemplos</b></button>
@@ -91,6 +92,7 @@ dialog .fila{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 <dialog id="dEx"><h2>Guardar y exportar</h2><label for="nombre">Nombre</label><input id="nombre" autocomplete="off"><h3>Proyecto, para seguir otro día</h3><div class="fila"><button class="prim" id="gAqui">Guardar en este aparato</button><button id="gArch">Descargar proyecto</button></div><h3>Pieza terminada</h3><p id="infoEx"></p><div class="fila"><button class="prim" id="stl">STL (impresión 3D)</button><button id="obj">OBJ</button><button data-cerrar>Cerrar</button></div></dialog>
 <dialog id="dAy"><h2>Cómo se usa</h2>
   <p>Abre un dibujo <b>SVG</b>, <b>DXF</b> o una <b>imagen</b> en blanco y negro. Lo oscuro es material y lo blanco es hueco. Toca una pieza para quitarla o volver a ponerla.</p>
+  <h3>Empezar de cero</h3><p>«Nuevo» deja el lienzo en blanco para dibujar. «Cancelar» vuelve a lo que tenías, y si ya has pasado el dibujo nuevo a 3D, deshacer lo recupera.</p>
   <h3>Dibujar</h3><p>Pulsa el lápiz para hacer tu propia figura. Las líneas y los arcos se unen por los extremos hasta cerrar el contorno. Los círculos, rectángulos y polígonos salen de un solo trazo. Una forma dentro de otra abre un hueco. Con «Formas exactas» apagado, el trazo queda tal como lo haces.</p>
   <h3>Revolución</h3><p>Traza una línea vertical u horizontal que atraviese todo el dibujo: es el eje. Después haz un círculo. Cerrado da la vuelta completa. Abierto deja la pieza abierta, con el mismo ángulo que hayas trazado.</p>
   <h3>Extrusión</h3><p>Traza una línea inclinada desde el dibujo hacia fuera. Cuanto más larga, más fondo.</p>
@@ -295,13 +297,16 @@ function piezas(m) { if (m.esc === 1) return dib.piezas; if (cacheP.k !== m.esc 
 const activas = m => piezas(m).filter((_, i) => !m.off.includes(i));
 const perfilDe = m => perfil(activas(m), m.eje, m.esc, m.lado, m.off.join());
 function guarda() { try { localStorage.setItem('d3dit', JSON.stringify({ dib, mod })); } catch { } }
-function fija(m) { mod = m; hist.length = ih + 1; hist.push(m); ih++; if (hist.length > 80) { hist.shift(); ih--; } guarda(); pinta(); }
+// Cada paso recuerda su dibujo: deshacer también recupera el trabajo anterior a «Nuevo», «Abrir» o un ejemplo.
+const deQuien = new WeakMap();
+function apunta(m) { hist.length = hist.length ? ih + 1 : 0; hist.push(m); ih = hist.length - 1; deQuien.set(m, dib); }
+function fija(m) { mod = m; apunta(m); if (hist.length > 80) { hist.shift(); ih--; } guarda(); pinta(); }
 function carga(nombre, { mat, claras }) {
   let a = normaliza(mat), b = normaliza(claras); const tot = a.concat(b); if (!tot.length) throw Error('No hay ninguna forma cerrada en este dibujo.');
   const c = caja(tot), cx = (c.x0 + c.x1) / 2, cy = (c.y0 + c.y1) / 2, min = c.w * c.h * 1e-5;
   const mv = l => l.filter(p => Math.abs(area(p[0])) > min).map(pz => pz.map(r => red(r.map(p => [p[0] - cx, p[1] - cy]))));
   a = mv(a); b = mv(b); dib = { nombre, piezas: a.concat(b) };
-  mod = nuevo(b.map((_, i) => a.length + i)); hist = [mod]; ih = 0; cacheS.clear(); pluma = null; deformar = false; guarda(); modo(false); pinta(); frente(true);
+  mod = nuevo(b.map((_, i) => a.length + i)); apunta(mod); cacheS.clear(); pluma = null; deformar = false; guarda(); modo(false); pinta(); frente(true);
   di(dib.piezas.length > 1 ? 'Traza un gesto. Toca una pieza para quitarla o ponerla.' : 'Traza un gesto con el dedo sobre el dibujo.');
 }
 
@@ -661,14 +666,14 @@ const mide = p => pxmm() && alPlano(p), IMAN = 24;
 let cara = null, plumaD = 0, camAnt = null;
 // en: cara tocada del sólido, o { fuera: true } para el plano central. Sin nada, dibujo desde cero.
 function abrePluma(en) {
-  cancela(); esperaCara = false; const propio = !en && dib?.nombre === 'Dibujo', as = Math.min(1, W / H), aD = x => x / 2 / Math.tan(FOV / 2 * RAD); camAnt = { ...C }; cara = null;
+  cancela(); esperaCara = false; const vacio = en?.nuevo; if (vacio) en = null; const propio = !en && !vacio && dib?.nombre === 'Dibujo', as = Math.min(1, W / H), aD = x => x / 2 / Math.tan(FOV / 2 * RAD); camAnt = { ...C }; cara = null;
   if (en) {
     const [lo, hi] = cota3(mod), tm = Math.max(...hi.map((x, i) => x - lo[i])); let n = en.p ? en.n : [0, 0, 1]; const e = n.findIndex(x => Math.abs(x) > .985); if (e >= 0) n = n.map((x, i) => i === e ? Math.sign(x) : 0);
     const up = Math.abs(n[1]) > .9 ? [0, 0, -Math.sign(n[1])] : [0, 1, 0], v = S3.uni(S3.sum(up, n, -S3.dot(up, n))), o = en.p || lo.map((x, i) => (x + hi[i]) / 2); if (!en.p && mod.op === 'rev') o[2] = 0;
     cara = { M: { o, u: S3.cruz(v, n), v, n }, sim: !en.p, tm }; plumaD = aD(tm * (en.p ? 1.3 : 1.9) / as) + tm / 2;
   } else { const c = propio && caja(dib.piezas); plumaD = aD(Math.max(120 / as, propio ? Math.max(c.h, c.w / as) * 1.3 : 0)); }
   pluma = { mat: propio ? dib.piezas.map(pz => pz.map(r => r.map(p => p.slice()))) : [], tramos: [] }; ph = [pluma]; ip = 0; modo(false); ve({ x: 0, y: 0, z: 0, th: 0, ph: 0, d: plumaD }, true);
-  pinta(); di(!cara ? 'Dibuja con el dedo: líneas, arcos, círculos, rectángulos o a mano alzada.' : cara.sim ? 'Dibuja la figura en el plano central, por ejemplo un asa.' : 'Dibuja la figura sobre la cara.');
+  pinta(); di(vacio ? 'Lienzo en blanco. Dibuja con el dedo, o pulsa «Cancelar» para volver a lo anterior.' : !cara ? 'Dibuja con el dedo: líneas, arcos, círculos, rectángulos o a mano alzada.' : cara.sim ? 'Dibuja la figura en el plano central, por ejemplo un asa.' : 'Dibuja la figura sobre la cara.');
 }
 function cierraPluma() { let m = pluma.mat, c = 0; try { for (const t of pluma.tramos) if (t.length > 2) { m = sumaForma(m, t).mat; c++; } } catch { } return { m, c }; }
 // Suma (s = 1) o resta (s = -1) la figura dibujada.
@@ -849,14 +854,14 @@ function pinta() {
   }
   if (foco && foco.startsWith('c')) $(foco)?.focus({ preventScroll: true });
 }
-const salto = d => { if (pluma) { if (!tr && ph[ip + d]) { ip += d; pluma = ph[ip]; pinta(); di(''); } return; } if (tr || !hist[ih + d]) return; const era = mod.op; ih += d; mod = hist[ih]; guarda(); pinta(); if (!mod.op) frente(); else if (!era) tresD(); di(''); };
+const salto = d => { if (pluma) { if (!tr && ph[ip + d]) { ip += d; pluma = ph[ip]; pinta(); di(''); } return; } if (tr || !hist[ih + d]) return; const era = mod.op, antes = dib; ih += d; mod = hist[ih]; dib = deQuien.get(mod) || dib; const otro = dib !== antes; if (otro) cacheS.clear(); guarda(); pinta(); if (!mod.op) frente(otro); else if (!era || otro) tresD(); di(''); };
 /* ---- Proyectos: la receta completa, para seguir otro día ---- */
 const LISTA = 'd3dit.proyectos', lista = () => { try { return JSON.parse(localStorage.getItem(LISTA)) || []; } catch { return []; } };
 // Los tirones de versiones anteriores pasan a ser operaciones.
 function migra(m) { const n = { ...nuevo([]), ...m }; if (m.tir) { n.ops = m.tir.filter(t => t.p).map(t => ({ k: 'tira', p: [t.p[0] * n.esc, t.p[1] * n.esc, t.p[2] * (n.op === 'ext' ? n.fondo : n.esc)], v: t.v.map(x => x * n.esc), R: t.R * n.esc })); n.f0 = n.fondo; delete n.tir; } return n; }
 async function abreProyecto(p) {
   if (!p?.dib?.piezas?.length || !p.mod?.off) throw Error('Ese proyecto no se puede leer.'); const m = migra(p.mod); if (m.ops.length) await motor;
-  dib = p.dib; mod = m; hist = [mod]; ih = 0; pluma = null; deformar = false; cacheS.clear(); guarda(); pinta(); frente(true); if (mod.op) tresD(); di(`Abierto: ${dib.nombre}`);
+  dib = p.dib; mod = m; apunta(mod); pluma = null; deformar = false; cacheS.clear(); guarda(); pinta(); frente(true); if (mod.op) tresD(); di(`Abierto: ${dib.nombre}`);
 }
 function pintaLista() {
   const c = $('proyectos'), l = lista(); c.textContent = l.length ? '' : 'Todavía no has guardado ninguno.';
@@ -865,7 +870,7 @@ function pintaLista() {
     b.onclick = () => { if (b.textContent === 'Borrar') { b.textContent = '¿Seguro?'; return; } const n = lista(); n.splice(i, 1); try { localStorage.setItem(LISTA, JSON.stringify(n)); } catch { } pintaLista(); }; f.append(a, b); c.append(f);
   });
 }
-const ponNombre = () => { const n = $('nombre').value.trim(); if (n && n !== dib.nombre) { dib = { ...dib, nombre: n }; cacheP = {}; guarda(); } };
+const ponNombre = () => { const n = $('nombre').value.trim(); if (n && n !== dib.nombre) { dib = { ...dib, nombre: n }; deQuien.set(mod, dib); cacheP = {}; guarda(); } };
 async function abre(f) {
   if (!f) return; try {
     if (/\.3ddit(\.json)?$/i.test(f.name || '')) { let p; try { p = JSON.parse(await f.text()); } catch { } await abreProyecto(p); return; }
@@ -897,6 +902,7 @@ $('listaEj').innerHTML = EJ.map((e, i) => `<button data-i="${i}">${e.s.replace(/
 $('listaEj').onclick = e => { const b = e.target.closest('button'); if (b) { $('dEj').close(); const x = EJ[b.dataset.i]; carga(x.n, deSVG(x.s)); } };
 $('deshacer').onclick = () => salto(-1); $('rehacer').onclick = () => salto(1);
 $('modo').onclick = () => { modo(!un); di(un ? 'Un dedo gira la pieza. Pulsa otra vez para volver a trazar.' : 'Un dedo traza gestos.'); };
+$('nuevo').onclick = () => { if (tr || demo) return; if (pluma && !cara) { if (pluma.mat.length || pluma.tramos.length) fijaPluma({ mat: [], tramos: [] }); di('Lienzo en blanco. Con deshacer lo recuperas.'); return; } if (pluma) { pluma = null; ve(camAnt, true); } abrePluma({ nuevo: true }); };
 $('dibujar').onclick = () => { if (!pluma && !tr) abrePluma(); }; $('frente').onclick = () => pluma ? ve({ x: 0, y: 0, d: plumaD }) : frente(); $('tres').onclick = () => tresD();
 $('gestos').onclick = e => { const b = e.target.closest('button'); if (b) muestra(b.dataset.g); };
 addEventListener('keydown', e => { if (e.target.matches('input,select') || document.querySelector('dialog[open]')) return; const k = e.key.toLowerCase(); if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'y')) { e.preventDefault(); salto(k === 'y' || e.shiftKey ? 1 : -1); } else if (k === 'escape') cancela(); });
